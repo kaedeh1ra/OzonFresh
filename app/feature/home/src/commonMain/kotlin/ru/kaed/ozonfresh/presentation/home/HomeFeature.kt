@@ -13,11 +13,12 @@ import ru.kaed.ozonfresh.navigation.screen
 import ru.kaed.ozonfresh.presentation.designsystem.components.NavIcon
 
 internal class HomePlugin : FeaturePlugin {
-    override val routes = listOf(Destinations.HOME)
+    override val routes = listOf(Destinations.HOME, Destinations.REPLENISHMENT_ALL)
     override val entry = FeatureEntry.Tab("Продукты", NavIcon.Products, order = 0)
 
     override fun NavGraphBuilder.register(host: FeatureHost) {
         screen(Destinations.HOME) { HomeRoute(host.navigator) }
+        screen(Destinations.REPLENISHMENT_ALL) { AllReplenishmentRoute(host.navigator) }
     }
 }
 

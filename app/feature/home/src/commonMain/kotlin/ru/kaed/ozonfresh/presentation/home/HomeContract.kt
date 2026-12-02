@@ -3,6 +3,7 @@ package ru.kaed.ozonfresh.presentation.home
 import ru.kaed.ozonfresh.domain.model.Category
 import ru.kaed.ozonfresh.domain.model.Day
 import ru.kaed.ozonfresh.domain.model.Product
+import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentFeedback
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentItem
 import ru.kaed.ozonfresh.domain.usecase.replenishment.ReplenishmentFeed
 
@@ -31,7 +32,12 @@ object HomeContract {
         data object FeedShown : Intent
         data class AddFromFeed(val item: ReplenishmentItem) : Intent
         data class StillHave(val item: ReplenishmentItem) : Intent
-        data class Later(val item: ReplenishmentItem) : Intent
+        data class UndoStillHave(
+            val productId: String,
+            val productName: String,
+            val previousFeedback: ReplenishmentFeedback?,
+        ) : Intent
+        data class Dismiss(val item: ReplenishmentItem) : Intent
         data class Add(val productId: String) : Intent
         data class ChangeQuantity(val productId: String, val quantity: Int) : Intent
 
@@ -41,5 +47,11 @@ object HomeContract {
 
     sealed interface Effect {
         data class ShowMessage(val text: String) : Effect
+        data class ShowUndo(
+            val message: String,
+            val productId: String,
+            val productName: String,
+            val previousFeedback: ReplenishmentFeedback?,
+        ) : Effect
     }
 }

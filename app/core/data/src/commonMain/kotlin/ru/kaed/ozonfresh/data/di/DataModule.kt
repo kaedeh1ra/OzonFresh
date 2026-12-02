@@ -30,10 +30,10 @@ val dataModule = module {
 
     // Моковые данные в памяти: см. MockShopData.
     singleOf(::MockCatalogRepository) bind CatalogRepository::class
-    singleOf(::InMemoryPurchaseRepository) bind PurchaseRepository::class
+    single<PurchaseRepository> { InMemoryPurchaseRepository() }
     singleOf(::InMemoryStockRepository) bind StockRepository::class
     singleOf(::InMemoryCartRepository) bind CartRepository::class
-    singleOf(::InMemoryDemoSettingsRepository) bind DemoSettingsRepository::class
+    single<DemoSettingsRepository> { InMemoryDemoSettingsRepository() }
     singleOf(::InMemoryReplenishmentFeedbackRepository) bind ReplenishmentFeedbackRepository::class
     singleOf(::InMemoryPilotEventRepository) bind PilotEventRepository::class
 }

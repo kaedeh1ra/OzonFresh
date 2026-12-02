@@ -9,6 +9,7 @@ import ru.kaed.ozonfresh.domain.model.PilotEventType
 import ru.kaed.ozonfresh.domain.model.formatLong
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentEngine
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentEpisodes
+import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentFeedback
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentItem
 import ru.kaed.ozonfresh.domain.replenishment.ShortHistory
 import ru.kaed.ozonfresh.domain.repository.CartRepository
@@ -48,13 +49,14 @@ class ObserveReplenishmentFeedUseCase(
     private val settings: DemoSettingsRepository,
 ) {
     operator fun invoke(): Flow<ReplenishmentFeed> = combine(
-        settings.today,
-        settings.group,
+        combine(settings.today, settings.group, catalog.productsFlow) { today, group, products ->
+            Triple(today, group, products)
+        },
         purchases.purchases,
         stock.stock,
         feedback.feedback,
-    ) { today, group, history, stockNow, answers ->
-        ReplenishmentFeed(today, group, engine.feed(today, catalog.products, history, stockNow, answers))
+    ) { (today, group, products), history, stockNow, answers ->
+        ReplenishmentFeed(today, group, engine.feed(today, products, history, stockNow, answers))
     }
 }
 
@@ -68,14 +70,15 @@ class ObserveReplenishmentDiagnosticsUseCase(
 ) {
     operator fun invoke(): Flow<ReplenishmentDiagnostics> = combine(
         settings.today,
+        catalog.productsFlow,
         purchases.purchases,
         stock.stock,
         feedback.feedback,
-    ) { today, history, stockNow, answers ->
+    ) { today, products, history, stockNow, answers ->
         ReplenishmentDiagnostics(
             today = today,
-            candidates = engine.evaluate(today, catalog.products, history, stockNow, answers),
-            shortHistory = engine.shortHistory(catalog.products, history),
+            candidates = engine.evaluate(today, products, history, stockNow, answers),
+            shortHistory = engine.shortHistory(products, history),
         )
     }
 }
@@ -112,16 +115,23 @@ class AddFromFeedUseCase(
     }
 }
 
-/** «Ещё есть»: скрыть товар и удлинить срок на половину интервала. Возвращает новый срок. */
+/** Результат нажатия «Ещё есть»: новый срок и предыдущий ответ для кнопки «Отменить». */
+data class StillHaveResult(
+    val newDue: Day,
+    val previousFeedback: ReplenishmentFeedback?,
+)
+
+/** «Ещё есть»: скрыть товар и удлинить срок на половину интервала. */
 class StillHaveUseCase(
     private val engine: ReplenishmentEngine,
     private val feedback: ReplenishmentFeedbackRepository,
     private val events: PilotEventRepository,
     private val settings: DemoSettingsRepository,
 ) {
-    operator fun invoke(item: ReplenishmentItem): Day {
+    operator fun invoke(item: ReplenishmentItem): StillHaveResult {
         val today = settings.today.value
-        val answer = engine.stillHave(today, item, feedback.feedback.value[item.product.id])
+        val previous = feedback.feedback.value[item.product.id]
+        val answer = engine.stillHave(today, item, previous)
         feedback.put(answer)
         val newDue = item.forecast.baseDueDate + answer.extraDays
         events.log(
@@ -130,27 +140,49 @@ class StillHaveUseCase(
             settings.group.value,
             "${item.product.name}: срок ${item.dueDate.formatLong()} → ${newDue.formatLong()}",
         )
-        return newDue
+        return StillHaveResult(newDue = newDue, previousFeedback = previous)
     }
 }
 
-/** «Позже»: скрыть товар на 2 дня, срок прежний. Возвращает день, когда товар вернётся. */
-class LaterUseCase(
+/** «Отменить»: откатывает случайное скрытие по кнопке «Ещё есть» и возвращает товар в ленту. */
+class UndoStillHaveUseCase(
+    private val feedback: ReplenishmentFeedbackRepository,
+    private val events: PilotEventRepository,
+    private val settings: DemoSettingsRepository,
+) {
+    operator fun invoke(productId: String, productName: String, previousFeedback: ReplenishmentFeedback?) {
+        if (previousFeedback == null) {
+            feedback.remove(productId)
+        } else {
+            feedback.put(previousFeedback)
+        }
+        events.log(
+            PilotEventType.UNDO_STILL_HAVE,
+            settings.today.value,
+            settings.group.value,
+            "$productName: возвращён в ленту",
+        )
+    }
+}
+
+/** «Больше не предлагать»: исключает товар из ленты до сброса. Возвращает предыдущий ответ для отмены. */
+class DismissReplenishmentUseCase(
     private val engine: ReplenishmentEngine,
     private val feedback: ReplenishmentFeedbackRepository,
     private val events: PilotEventRepository,
     private val settings: DemoSettingsRepository,
 ) {
-    operator fun invoke(item: ReplenishmentItem): Day {
+    operator fun invoke(item: ReplenishmentItem): ReplenishmentFeedback? {
         val today = settings.today.value
-        val answer = engine.later(today, item, feedback.feedback.value[item.product.id])
+        val previous = feedback.feedback.value[item.product.id]
+        val answer = engine.dismiss(item, previous)
         feedback.put(answer)
         events.log(
-            PilotEventType.LATER,
+            PilotEventType.DISMISS,
             today,
             settings.group.value,
-            "${item.product.name}: скрыт до ${answer.hiddenUntil?.formatLong()}",
+            item.product.name,
         )
-        return answer.hiddenUntil ?: today
+        return previous
     }
 }

@@ -8,103 +8,125 @@ import ru.kaed.ozonfresh.domain.model.PurchaseStatus
 import ru.kaed.ozonfresh.domain.model.Stock
 
 /**
- * Моковые данные прототипа: каталог, остатки по адресу демо-клиента и его история за 4 месяца.
+ * Моковые данные прототипа: реалистичный базовый каталог Ozon Fresh, остатки по адресу и история
+ * покупок, рассчитанная относительно [referenceDay] (системной даты устройства).
  *
- * На [DEMO_TODAY] (20 ноября 2026) лента показывает 5 товаров:
- * - молоко (срок 20.11), яйца (22.11), кофе (17.11), бананы (19.11), туалетная бумага (21.11);
- * - корм для кошек в окне (срок 18.11), но его нет в наличии — фильтр по остаткам;
- * - средство для посуды доставлено только дважды (третий заказ отменён) — в ленту не попадает;
- * - у кофе есть возврат 10.11: он не считается, иначе срок уехал бы на декабрь;
- * - хлеб (окно с 21.11), вода и йогурт (с 22.11) появляются, если листать дни вперёд.
+ * На [referenceDay] лента «Пора пополнить» показывает 7 базовых товаров (отсортированы по срочности):
+ * - кофе в зёрнах (срок −3 дн., возврат 10 дней назад не сбивает прогноз),
+ * - бананы (срок −1 дн.), куриное филе (срок −1 дн.),
+ * - молоко 3,2% (срок сегодня), хлеб бородинский (срок сегодня),
+ * - туалетная бумага (срок +1 дн.), яйца С1 (срок +2 дн.);
+ * - корм для кошек в окне (срок −2 дн.), но его нет в наличии — фильтр по остаткам;
+ * - средство для посуды доставлено дважды (третий заказ отменён) — в ленту не попадает;
+ * - сыр, вода, фарш, макароны и йогурт появляются при листании дней вперёд.
  */
 object MockShopData {
-    val DEMO_TODAY: Day = Day.of(2026, 11, 20)
     const val ADDRESS = "ул. Садовая, 18, кв. 7"
 
     val categories = listOf(
         Category("dairy", "Молочное", "🥛"),
-        Category("bakery", "Хлеб", "🍞"),
+        Category("meat", "Мясо и птица", "🍗"),
+        Category("bakery", "Хлеб и выпечка", "🍞"),
         Category("fruits", "Овощи и фрукты", "🍎"),
         Category("grocery", "Бакалея", "🍝"),
         Category("drinks", "Вода и напитки", "💧"),
         Category("coffee", "Кофе и чай", "☕"),
         Category("pets", "Для животных", "🐈"),
-        Category("household", "Дом", "🧽"),
+        Category("household", "Для дома", "🧽"),
     )
 
     val products = listOf(
-        product("milk", "Молоко 3,2%", "dairy", "930 мл", 99, "🥛", "Пастеризованное, из фермерского хозяйства."),
-        product("eggs", "Яйца куриные С1", "dairy", "10 шт", 129, "🥚", "Отборные, категория С1."),
-        product("cheese", "Сыр полутвёрдый", "dairy", "200 г", 239, "🧀"),
-        product("yogurt", "Йогурт греческий 2%", "dairy", "140 г", 69, "🥣"),
-        product("kefir", "Кефир 2,5%", "dairy", "900 мл", 89, "🥛"),
-        product("butter", "Масло сливочное 82,5%", "dairy", "180 г", 199, "🧈"),
-        product("cottage", "Творог 5%", "dairy", "300 г", 149, "🫙"),
-        product("bread", "Хлеб бородинский", "bakery", "300 г", 59, "🍞", "Ржаной, с кориандром."),
-        product("baguette", "Багет французский", "bakery", "250 г", 79, "🥖"),
-        product("croissant", "Круассаны сливочные", "bakery", "4 шт", 189, "🥐"),
-        product("bananas", "Бананы", "fruits", "1 кг", 139, "🍌", "Спелые, Эквадор."),
-        product("apples", "Яблоки Гала", "fruits", "1 кг", 169, "🍎"),
-        product("tomatoes", "Томаты черри", "fruits", "250 г", 159, "🍅"),
-        product("cucumbers", "Огурцы среднеплодные", "fruits", "450 г", 119, "🥒"),
-        product("avocado", "Авокадо Хасс", "fruits", "2 шт", 249, "🥑"),
-        product("pasta", "Спагетти", "grocery", "450 г", 109, "🍝"),
-        product("buckwheat", "Гречка ядрица", "grocery", "800 г", 119, "🌾"),
-        product("oats", "Овсяные хлопья", "grocery", "500 г", 89, "🥣"),
-        product("water", "Вода питьевая", "drinks", "5 л", 129, "💧", "Негазированная, бутыль 5 л."),
-        product("juice", "Сок апельсиновый", "drinks", "1 л", 189, "🧃"),
-        product("coffee", "Кофе в зёрнах", "coffee", "1 кг", 1290, "☕", "Арабика 100%, средняя обжарка."),
-        product("tea", "Чай чёрный листовой", "coffee", "100 г", 249, "🍵"),
-        product("catfood", "Влажный корм для кошек", "pets", "12 × 75 г", 459, "🐈", "Кусочки в соусе, с курицей."),
-        product("litter", "Наполнитель древесный", "pets", "5 л", 299, "🪵"),
-        product("tissue", "Туалетная бумага", "household", "8 рулонов", 349, "🧻", "Трёхслойная."),
-        product("dishsoap", "Средство для посуды", "household", "450 мл", 159, "🧴"),
-        product("sponges", "Губки для посуды", "household", "5 шт", 99, "🧽"),
-        product("capsules", "Капсулы для стирки", "household", "30 шт", 749, "🫧"),
+        product("milk", "Молоко 3,2%", "dairy", "1 л", 89, "🥛", "Пастеризованное цельное молоко от проверенных ферм."),
+        product("eggs", "Яйца куриные С1", "dairy", "10 шт", 119, "🥚", "Свежие куриные яйца первой категории."),
+        product("cheese", "Сыр Тильзитер полутвёрдый", "dairy", "200 г", 219, "🧀", "Нежный сливочный сыр с лёгкой пикантностью."),
+        product("yogurt", "Йогурт греческий 2%", "dairy", "150 г", 65, "🥣", "Натуральный густой йогурт без сахара."),
+        product("kefir", "Кефир 2,5%", "dairy", "1 л", 85, "🥛", "Кисломолочный напиток на живых заквасках."),
+        product("butter", "Масло сливочное 82,5%", "dairy", "200 г", 199, "🧈", "Традиционное сладкосливочное масло."),
+        product("cottage", "Творог рассыпчатый 5%", "dairy", "300 г", 139, "🫙", "Нежный зернёный творог без заменителей молочного жира."),
+        product("chicken", "Филе грудки цыплёнка охлаждённое", "meat", "700 г", 299, "🍗", "Охлаждённое куриное филе без кожи и костей."),
+        product("mince", "Фарш домашний охлаждённый", "meat", "500 г", 229, "🥩", "Говядина и свинина, подходит для котлет и пасты."),
+        product("bread", "Хлеб Бородинский нарезка", "bakery", "350 г", 59, "🍞", "Ржано-пшеничный заварной хлеб с кориандром."),
+        product("baguette", "Багет французский из пекарни", "bakery", "250 г", 69, "🥖", "Хрустящая корочка и мягкий мякиш."),
+        product("croissant", "Круассаны сливочные", "bakery", "4 шт", 169, "🥐", "Свежая слоёная выпечка на сливочном масле."),
+        product("bananas", "Бананы спелые", "fruits", "1 кг", 139, "🍌", "Сладкие отборные бананы, Эквадор."),
+        product("apples", "Яблоки Гала", "fruits", "1 кг", 149, "🍎", "Сочные хрустящие яблоки."),
+        product("tomatoes", "Томаты черри сладкие", "fruits", "250 г", 149, "🍅", "Спелые ароматные черри на ветке."),
+        product("cucumbers", "Огурцы короткоплодные", "fruits", "500 г", 119, "🥒", "Свежие хрустящие пупырчатые огурцы."),
+        product("avocado", "Авокадо Хасс спелое", "fruits", "2 шт", 229, "🥑", "Мягкое спелое авокадо, готово к подаче."),
+        product("pasta", "Спагетти из твёрдых сортов", "grocery", "500 г", 99, "🍝", "Не развариваются, время варки 8 минут."),
+        product("buckwheat", "Гречка ядрица экстра", "grocery", "1 кг", 109, "🌾", "Чистая отборная гречневая крупа."),
+        product("oats", "Овсяные хлопья Геркулес", "grocery", "500 г", 79, "🥣", "Крупные хлопья долгой варки для завтрака."),
+        product("water", "Вода питьевая негазированная", "drinks", "5 л", 99, "💧", "Мягкая артезианская вода для питья и готовки."),
+        product("juice", "Сок апельсиновый 100%", "drinks", "1 л", 169, "🧃", "Прямой отжим, без добавления сахара."),
+        product("coffee", "Кофе в зёрнах арабика", "coffee", "1 кг", 1290, "☕", "100% арабика, средняя обжарка, мягкий вкус."),
+        product("tea", "Чай чёрный крупнолистовой", "coffee", "100 г", 219, "🍵", "Цейлонский байховый чай."),
+        product("catfood", "Влажный корм для кошек с курицей", "pets", "12 шт", 399, "🐈", "Кусочки в соусе, упаковка 12 паучей."),
+        product("litter", "Наполнитель древесный для кошек", "pets", "5 л", 249, "🪵", "Натуральные хвойные гранулы, удерживают запах."),
+        product("tissue", "Туалетная бумага 3 слоя", "household", "8 рулонов", 299, "🧻", "Мягкая трёхслойная бумага из 100% целлюлозы."),
+        product("dishsoap", "Средство для мытья посуды", "household", "500 мл", 149, "🧴", "Густой гель, легко смывается водой."),
+        product("sponges", "Губки для посуды", "household", "5 шт", 89, "🧽", "Плотный поролон с мягким абразивным слоем."),
+        product("capsules", "Капсулы для стирки Color", "household", "30 шт", 649, "🫧", "Эффективная стирка цветного белья при 30 °C."),
     )
 
-    val weeklyHitIds = listOf("croissant", "avocado", "tomatoes", "juice", "cheese", "apples", "baguette", "tea")
+    val weeklyHitIds = listOf("chicken", "croissant", "avocado", "tomatoes", "juice", "cheese", "apples", "mince")
 
     /** Остатки на складе адреса. Корм для кошек закончился. */
     val stock: List<Stock> = products.map { product ->
         Stock(product.id, if (product.id == "catfood") 0 else 12 + product.id.length * 3)
     }
 
-    val purchases: List<Purchase> = buildHistory {
-        every("milk", from = "2026-08-14", stepDays = 14, count = 7, quantity = 2)
-        at("eggs", "2026-08-24", "2026-09-03", "2026-09-14", "2026-09-23", "2026-10-03",
-            "2026-10-13", "2026-10-24", "2026-11-02", "2026-11-12")
-        at("coffee", "2026-08-19", "2026-09-18", "2026-10-18")
-        at("coffee", "2026-11-10", status = PurchaseStatus.RETURNED)
-        every("bananas", from = "2026-09-03", stepDays = 7, count = 11)
-        at("tissue", "2026-08-10", "2026-09-01", "2026-09-22", "2026-10-13", "2026-10-31")
-        every("water", from = "2026-09-13", stepDays = 8, count = 9, quantity = 2)
-        at("catfood", "2026-08-26", "2026-09-16", "2026-10-07", "2026-10-28")
-        at("dishsoap", "2026-09-20", "2026-10-18")
-        at("dishsoap", "2026-11-01", status = PurchaseStatus.CANCELLED)
-        every("bread", from = "2026-09-28", stepDays = 4, count = 14)
-        at("cheese", "2026-08-30", "2026-09-20", "2026-10-15", "2026-11-08")
-        every("yogurt", from = "2026-09-21", stepDays = 8, count = 8, quantity = 4)
-        at("kefir", "2026-10-05", "2026-11-02")
-        at("butter", "2026-09-10", "2026-10-08", "2026-11-05")
-        at("apples", "2026-09-12", "2026-10-01", "2026-10-20", "2026-11-09")
-        at("litter", "2026-08-26", "2026-09-30", "2026-11-04")
-        at("juice", "2026-10-03", "2026-10-17", "2026-10-31", "2026-11-14")
-        at("tomatoes", "2026-10-30")
-        at("pasta", "2026-09-05", "2026-10-10")
-        at("capsules", "2026-08-15", "2026-10-01")
-        at("sponges", "2026-09-20")
+    /** История покупок, рассчитанная относительно [referenceDay], чтобы кандидаты всегда попадали в окно −2…+5 дней. */
+    fun purchases(referenceDay: Day): List<Purchase> = buildHistory(referenceDay) {
+        // Показаны сегодня (7 товаров, отсортированы по срочности):
+        // Кофе: интервал 30 дн., последняя 33 дн. назад → срок −3 дн. (возврат 10 дн. назад игнорируется)
+        everyEndingAgo("coffee", lastDaysAgo = 33, stepDays = 30, count = 3)
+        atDaysAgo("coffee", 10, status = PurchaseStatus.RETURNED)
+        // Бананы: интервал 7 дн., последняя 8 дн. назад → срок −1 дн.
+        everyEndingAgo("bananas", lastDaysAgo = 8, stepDays = 7, count = 10)
+        // Куриное филе: интервал 5 дн., последняя 6 дн. назад → срок −1 дн.
+        everyEndingAgo("chicken", lastDaysAgo = 6, stepDays = 5, count = 8)
+        // Молоко: 7 дн./шт. × 2 шт. = 14 дн., последняя 14 дн. назад → срок сегодня
+        everyEndingAgo("milk", lastDaysAgo = 14, stepDays = 14, count = 6, quantity = 2)
+        // Хлеб: интервал 4 дн., последняя 4 дн. назад → срок сегодня
+        everyEndingAgo("bread", lastDaysAgo = 4, stepDays = 4, count = 12)
+        // Туалетная бумага: интервал 21 дн., последняя 20 дн. назад → срок +1 дн.
+        everyEndingAgo("tissue", lastDaysAgo = 20, stepDays = 21, count = 5)
+        // Яйца: интервал 10 дн., последняя 8 дн. назад → срок +2 дн.
+        everyEndingAgo("eggs", lastDaysAgo = 8, stepDays = 10, count = 8)
+
+        // В окне, но нет в наличии (фильтр по остаткам):
+        everyEndingAgo("catfood", lastDaysAgo = 23, stepDays = 21, count = 4)
+
+        // Появятся при листании дней вперёд:
+        everyEndingAgo("cheese", lastDaysAgo = 11, stepDays = 14, count = 4)
+        everyEndingAgo("water", lastDaysAgo = 4, stepDays = 8, count = 7, quantity = 2)
+        everyEndingAgo("mince", lastDaysAgo = 3, stepDays = 7, count = 5)
+        everyEndingAgo("yogurt", lastDaysAgo = 4, stepDays = 8, count = 6, quantity = 4)
+        everyEndingAgo("pasta", lastDaysAgo = 13, stepDays = 18, count = 4)
+        everyEndingAgo("butter", lastDaysAgo = 15, stepDays = 28, count = 3)
+        everyEndingAgo("apples", lastDaysAgo = 11, stepDays = 19, count = 4)
+        everyEndingAgo("litter", lastDaysAgo = 16, stepDays = 35, count = 3)
+        everyEndingAgo("juice", lastDaysAgo = 6, stepDays = 14, count = 4)
+
+        // Мало доставок (< 3): не попадают в кандидаты
+        atDaysAgo("dishsoap", 61, 33)
+        atDaysAgo("dishsoap", 19, status = PurchaseStatus.CANCELLED)
+        atDaysAgo("kefir", 46, 18)
+        atDaysAgo("tomatoes", 21)
+        atDaysAgo("capsules", 97, 50)
+        atDaysAgo("sponges", 61)
     }
 
     /** Новинки витрины: подборка «Новинки» на главной. */
-    private val NEW_IDS get() = setOf("avocado", "cottage", "kefir", "capsules", "oats", "butter")
+    private val NEW_IDS get() = setOf("chicken", "avocado", "cottage", "kefir", "capsules", "oats", "butter")
 
-    /** Зачёркнутые цены на витрине: у части хитов, как скидки в приложении. Функция, а не поле: её зовут при инициализации [products]. */
+    /** Зачёркнутые цены на витрине: у части хитов, как скидки в приложении. */
     private fun oldPriceOf(id: String): Int? = when (id) {
-        "croissant" -> 219
-        "cheese" -> 279
-        "tea" -> 299
-        "apples" -> 189
+        "chicken" -> 349
+        "croissant" -> 199
+        "cheese" -> 259
+        "tea" -> 259
+        "apples" -> 179
         "yogurt" -> 79
         else -> null
     }
@@ -122,25 +144,40 @@ object MockShopData {
         val seed = id.fold(7) { acc, c -> acc * 31 + c.code }.let { if (it < 0) -it else it }
         return Product(
             id, name, category, unit, price, emoji, description,
-            rating = 4.5 + (seed % 5) / 10.0,
-            reviews = 300 + seed % 25_000,
+            rating = 4.6 + (seed % 4) / 10.0,
+            reviews = 400 + seed % 25_000,
             oldPrice = oldPriceOf(id),
             isNew = id in NEW_IDS,
         )
     }
 }
 
-/** Строки истории по товарам; номера заказов раздаются по датам: всё купленное в один день — один заказ. */
-private class HistoryBuilder {
+/** Строки истории по товарам относительно [referenceDay]; покупки в один день получают один номер заказа. */
+private class RelativeHistoryBuilder(private val referenceDay: Day) {
     private val lines = mutableListOf<Triple<String, Day, Pair<Int, PurchaseStatus>>>()
 
-    fun at(productId: String, vararg dates: String, quantity: Int = 1, status: PurchaseStatus = PurchaseStatus.DELIVERED) {
-        dates.forEach { lines += Triple(productId, Day.parse(it), quantity to status) }
+    fun atDaysAgo(
+        productId: String,
+        vararg daysAgo: Int,
+        quantity: Int = 1,
+        status: PurchaseStatus = PurchaseStatus.DELIVERED,
+    ) {
+        daysAgo.forEach { ago ->
+            lines += Triple(productId, referenceDay - ago, quantity to status)
+        }
     }
 
-    fun every(productId: String, from: String, stepDays: Int, count: Int, quantity: Int = 1) {
-        val start = Day.parse(from)
-        repeat(count) { i -> lines += Triple(productId, start + i * stepDays, quantity to PurchaseStatus.DELIVERED) }
+    fun everyEndingAgo(
+        productId: String,
+        lastDaysAgo: Int,
+        stepDays: Int,
+        count: Int,
+        quantity: Int = 1,
+    ) {
+        val lastDay = referenceDay - lastDaysAgo
+        for (i in (count - 1) downTo 0) {
+            lines += Triple(productId, lastDay - i * stepDays, quantity to PurchaseStatus.DELIVERED)
+        }
     }
 
     fun build(): List<Purchase> {
@@ -152,5 +189,5 @@ private class HistoryBuilder {
     }
 }
 
-private fun buildHistory(block: HistoryBuilder.() -> Unit): List<Purchase> =
-    HistoryBuilder().apply(block).build()
+private fun buildHistory(referenceDay: Day, block: RelativeHistoryBuilder.() -> Unit): List<Purchase> =
+    RelativeHistoryBuilder(referenceDay).apply(block).build()

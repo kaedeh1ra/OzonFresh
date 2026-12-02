@@ -32,9 +32,19 @@ class DemoViewModel(
             is Intent.ShiftDay -> controls.shiftDay(intent.days)
             is Intent.SetGroup -> controls.setGroup(intent.group)
             is Intent.SetInStock -> controls.setStock(intent.productId, if (intent.inStock) RESTOCK_QUANTITY else 0)
+            is Intent.AddCustomProduct -> {
+                val created = controls.addCustomProduct(intent.input)
+                sendEffect(Effect.ShowMessage("Добавили «${created.name}»"))
+            }
+
+            Intent.ClearFeedForCustomOnly -> {
+                controls.clearFeedForCustomOnly()
+                sendEffect(Effect.ShowMessage("Лента очищена — добавьте товары через «+ Добавить товар»"))
+            }
+
             Intent.Reset -> {
                 controls.reset()
-                sendEffect(Effect.ShowMessage("Данные сброшены к исходным"))
+                sendEffect(Effect.ShowMessage("Прототип сброшен под нового участника"))
             }
         }
     }

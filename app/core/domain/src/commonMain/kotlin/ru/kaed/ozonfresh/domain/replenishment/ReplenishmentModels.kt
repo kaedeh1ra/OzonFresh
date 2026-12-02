@@ -16,9 +16,6 @@ object ReplenishmentRules {
 
     /** «Ещё есть» сдвигает срок на эту долю рассчитанного интервала. */
     const val STILL_HAVE_SHIFT_RATIO = 0.5
-
-    /** «Позже» скрывает товар на столько дней. */
-    const val LATER_HIDE_DAYS = 2
 }
 
 /** Почему кандидат показан или не показан на заданную дату. */
@@ -37,19 +34,21 @@ enum class ReplenishmentStatus {
     /** Скрыт кнопкой «Ещё есть». */
     HIDDEN_STILL_HAVE,
 
-    /** Скрыт кнопкой «Позже». */
-    HIDDEN_LATER,
+    /** Исключён кнопкой «Больше не предлагать» до сброса. */
+    DISMISSED,
 }
 
 /** Какой кнопкой клиент скрыл товар. */
-enum class FeedbackKind { STILL_HAVE, LATER }
+enum class FeedbackKind { STILL_HAVE, DISMISSED }
 
 /**
- * Ответ клиента по товару. Привязан к последней покупке [basePurchase]: после новой покупки ответ
- * устаревает и движок его не применяет, срок считается заново по истории.
+ * Ответ клиента по товару. Сдвиг «Ещё есть» привязан к последней покупке [basePurchase]: после новой
+ * покупки ответ устаревает и срок считается заново. Флаг [dismissed] («Больше не предлагать»)
+ * действует до сброса данных.
  *
  * @param extraDays на сколько дней «Ещё есть» удлинил срок (копится, если нажимать несколько раз).
  * @param hiddenUntil товар скрыт до этого дня, в сам день снова виден.
+ * @param dismissed товар исключён из ленты кнопкой «Больше не предлагать» до сброса.
  */
 data class ReplenishmentFeedback(
     val productId: String,
@@ -57,6 +56,7 @@ data class ReplenishmentFeedback(
     val extraDays: Int = 0,
     val hiddenUntil: Day? = null,
     val hiddenBy: FeedbackKind? = null,
+    val dismissed: Boolean = false,
 )
 
 /**

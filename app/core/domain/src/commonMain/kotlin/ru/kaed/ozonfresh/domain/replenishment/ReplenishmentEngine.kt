@@ -7,7 +7,6 @@ import ru.kaed.ozonfresh.domain.model.PurchaseStatus
 import ru.kaed.ozonfresh.domain.model.Stock
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentRules.DAYS_AFTER_DUE
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentRules.DAYS_BEFORE_DUE
-import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentRules.LATER_HIDE_DAYS
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentRules.MIN_DELIVERED_PURCHASES
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentRules.STILL_HAVE_SHIFT_RATIO
 import kotlin.math.max
@@ -59,29 +58,28 @@ class ReplenishmentEngine {
         val stockByProduct = stock.associate { it.productId to it.quantity }
         return products.mapNotNull { product ->
             val forecast = forecast(product.id, purchases) ?: return@mapNotNull null
-            // Ответ, данный до последней покупки, устарел: срок считается заново по новой истории.
-            val actual = feedback[product.id]?.takeIf { it.basePurchase == forecast.lastPurchase }
+            val entry = feedback[product.id]
+            // Ответ «Ещё есть», данный до последней покупки, устарел: срок считается заново по новой истории.
+            // Исключение «Больше не предлагать» действует до сброса.
+            val actual = entry?.takeIf { it.basePurchase == forecast.lastPurchase }
             val due = forecast.baseDueDate + (actual?.extraDays ?: 0)
             val windowStart = due - DAYS_BEFORE_DUE
             val windowEnd = due + DAYS_AFTER_DUE
             val hiddenUntil = actual?.hiddenUntil
-            // Скрытие кнопкой проверяется первым: в демо-панели видно, почему товара нет.
+            // Исключение и скрытие кнопкой проверяются первыми: в демо-панели видно, почему товара нет.
             val status = when {
-                hiddenUntil != null && today < hiddenUntil -> when (actual.hiddenBy) {
-                    FeedbackKind.LATER -> ReplenishmentStatus.HIDDEN_LATER
-                    else -> ReplenishmentStatus.HIDDEN_STILL_HAVE
-                }
-
+                entry?.dismissed == true -> ReplenishmentStatus.DISMISSED
+                hiddenUntil != null && today < hiddenUntil -> ReplenishmentStatus.HIDDEN_STILL_HAVE
                 today < windowStart -> ReplenishmentStatus.TOO_EARLY
                 today > windowEnd -> ReplenishmentStatus.TOO_LATE
                 (stockByProduct[product.id] ?: 0) <= 0 -> ReplenishmentStatus.OUT_OF_STOCK
                 else -> ReplenishmentStatus.SHOWN
             }
             ReplenishmentItem(product, forecast, due, windowStart, windowEnd, status)
-        }.sortedWith(compareBy({ it.dueDate }, { it.product.name }))
+        }.sortedWith(compareBy({ it.daysUntilDue(today) }, { it.product.name }))
     }
 
-    /** Лента на дату [today]: только показанные товары, ближайший срок первым. */
+    /** Лента на дату [today]: только показанные товары, ближайшие к окончанию первыми. */
     fun feed(
         today: Day,
         products: List<Product>,
@@ -109,20 +107,21 @@ class ReplenishmentEngine {
             extraDays = extraDays,
             hiddenUntil = hiddenUntil,
             hiddenBy = FeedbackKind.STILL_HAVE,
+            dismissed = false,
         )
     }
 
-    /** «Позже»: товар скрыт на 2 дня, срок не меняется. */
-    fun later(
-        today: Day,
+    /** «Больше не предлагать»: исключает товар из ленты до сброса. */
+    fun dismiss(
         item: ReplenishmentItem,
         current: ReplenishmentFeedback?,
     ): ReplenishmentFeedback = ReplenishmentFeedback(
         productId = item.product.id,
         basePurchase = item.forecast.lastPurchase,
         extraDays = actualFor(item, current)?.extraDays.orZero(),
-        hiddenUntil = today + LATER_HIDE_DAYS,
-        hiddenBy = FeedbackKind.LATER,
+        hiddenUntil = null,
+        hiddenBy = FeedbackKind.DISMISSED,
+        dismissed = true,
     )
 
     /** Товары, которые клиент получал, но слишком редко для прогноза. Для демо-панели. */

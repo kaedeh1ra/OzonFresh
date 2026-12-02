@@ -1,5 +1,7 @@
 package ru.kaed.ozonfresh.data.platform
 
+import ru.kaed.ozonfresh.domain.model.Day
+import java.time.LocalDate
 import java.util.prefs.Preferences
 
 private const val DEFAULT_API_BASE_URL = "https://example.com/"
@@ -16,4 +18,9 @@ internal actual fun platformStorageGet(key: String): String? = preferences.get(k
 internal actual fun platformStorageSet(key: String, value: String) {
     preferences.put(key, value)
     preferences.flush()
+}
+
+actual fun currentSystemDay(): Day {
+    val now = LocalDate.now()
+    return Day.of(now.year, now.monthValue, now.dayOfMonth)
 }

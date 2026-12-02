@@ -5,11 +5,12 @@ import org.koin.dsl.module
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentEngine
 import ru.kaed.ozonfresh.domain.usecase.demo.DemoControlsUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.AddFromFeedUseCase
-import ru.kaed.ozonfresh.domain.usecase.replenishment.LaterUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.DismissReplenishmentUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.ObserveReplenishmentDiagnosticsUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.ObserveReplenishmentFeedUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.RegisterFeedImpressionUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.StillHaveUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.UndoStillHaveUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.AddToCartUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.ChangeCartQuantityUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.GetCatalogUseCase
@@ -26,7 +27,8 @@ val domainModule = module {
     factoryOf(::RegisterFeedImpressionUseCase)
     factoryOf(::AddFromFeedUseCase)
     factoryOf(::StillHaveUseCase)
-    factoryOf(::LaterUseCase)
+    factoryOf(::UndoStillHaveUseCase)
+    factoryOf(::DismissReplenishmentUseCase)
 
     factoryOf(::GetCatalogUseCase)
     factoryOf(::ObserveCartUseCase)

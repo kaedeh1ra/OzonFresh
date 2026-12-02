@@ -5,10 +5,11 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import ru.kaed.ozonfresh.domain.model.formatLong
 import ru.kaed.ozonfresh.domain.usecase.replenishment.AddFromFeedUseCase
-import ru.kaed.ozonfresh.domain.usecase.replenishment.LaterUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.DismissReplenishmentUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.ObserveReplenishmentFeedUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.RegisterFeedImpressionUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.StillHaveUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.UndoStillHaveUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.AddToCartUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.ChangeCartQuantityUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.GetCatalogUseCase
@@ -27,7 +28,8 @@ class HomeViewModel(
     private val registerImpression: RegisterFeedImpressionUseCase,
     private val addFromFeed: AddFromFeedUseCase,
     private val stillHave: StillHaveUseCase,
-    private val later: LaterUseCase,
+    private val undoStillHave: UndoStillHaveUseCase,
+    private val dismissReplenishment: DismissReplenishmentUseCase,
     private val addToCart: AddToCartUseCase,
     private val changeQuantity: ChangeCartQuantityUseCase,
 ) : MviViewModel<State, Intent, Effect>(
@@ -42,6 +44,15 @@ class HomeViewModel(
 ) {
 
     init {
+        catalog.productsFlow.onEach { allProducts ->
+            setState {
+                copy(
+                    products = (catalog.weeklyHits + allProducts).distinctBy { it.id },
+                    weeklySale = allProducts.filter { it.oldPrice != null },
+                    novelties = allProducts.filter { it.isNew },
+                )
+            }
+        }.launchIn(viewModelScope)
         today().onEach { setState { copy(today = it) } }.launchIn(viewModelScope)
         observeFeed().onEach { setState { copy(feed = it) } }.launchIn(viewModelScope)
         observeCart().onEach { cart ->
@@ -54,15 +65,32 @@ class HomeViewModel(
             Intent.FeedShown -> currentState.feed?.let(registerImpression::invoke)
             is Intent.AddFromFeed -> addFromFeed(intent.item)
             is Intent.StillHave -> {
-                val newDue = stillHave(intent.item)
+                val result = stillHave(intent.item)
                 sendEffect(
-                    Effect.ShowMessage("Хорошо, напомним про «${intent.item.product.name}» ближе к ${newDue.formatLong()}"),
+                    Effect.ShowUndo(
+                        message = "Скрыли «${intent.item.product.name}» до ${result.newDue.formatLong()}",
+                        productId = intent.item.product.id,
+                        productName = intent.item.product.name,
+                        previousFeedback = result.previousFeedback,
+                    ),
                 )
             }
 
-            is Intent.Later -> {
-                later(intent.item)
-                sendEffect(Effect.ShowMessage("Скрыли «${intent.item.product.name}» на 2 дня"))
+            is Intent.UndoStillHave -> {
+                undoStillHave(intent.productId, intent.productName, intent.previousFeedback)
+                sendEffect(Effect.ShowMessage("Вернули «${intent.productName}» в ленту"))
+            }
+
+            is Intent.Dismiss -> {
+                val previous = dismissReplenishment(intent.item)
+                sendEffect(
+                    Effect.ShowUndo(
+                        message = "Больше не будем предлагать «${intent.item.product.name}»",
+                        productId = intent.item.product.id,
+                        productName = intent.item.product.name,
+                        previousFeedback = previous,
+                    ),
+                )
             }
 
             is Intent.Add -> addToCart(intent.productId)

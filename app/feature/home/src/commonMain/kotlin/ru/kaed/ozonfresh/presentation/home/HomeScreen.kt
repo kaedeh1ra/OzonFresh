@@ -21,8 +21,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.kaed.ozonfresh.domain.model.Product
 import ru.kaed.ozonfresh.domain.model.discountPercent
+import ru.kaed.ozonfresh.domain.model.formatLong
 import ru.kaed.ozonfresh.domain.model.rub
 import ru.kaed.ozonfresh.domain.usecase.shop.FREE_DELIVERY_FROM
 import ru.kaed.ozonfresh.navigation.AppNavigator
@@ -45,6 +47,7 @@ import ru.kaed.ozonfresh.navigation.Destinations
 import ru.kaed.ozonfresh.presentation.designsystem.components.CAROUSEL_CARD_WIDTH
 import ru.kaed.ozonfresh.presentation.designsystem.components.CategoryTile
 import ru.kaed.ozonfresh.presentation.designsystem.components.CouponCard
+import ru.kaed.ozonfresh.presentation.designsystem.components.FreshSnackbarHost
 import ru.kaed.ozonfresh.presentation.designsystem.components.GRID_EDGE
 import ru.kaed.ozonfresh.presentation.designsystem.components.GRID_GAP
 import ru.kaed.ozonfresh.presentation.designsystem.components.NavIcon
@@ -84,6 +87,24 @@ internal fun HomeRoute(navigator: AppNavigator) {
                 snackbar.currentSnackbarData?.dismiss()
                 snackbar.showSnackbar(effect.text)
             }
+
+            is Effect.ShowUndo -> scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(
+                    message = effect.message,
+                    actionLabel = "Отменить",
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.onIntent(
+                        Intent.UndoStillHave(
+                            productId = effect.productId,
+                            productName = effect.productName,
+                            previousFeedback = effect.previousFeedback,
+                        ),
+                    )
+                }
+            }
         }
     }
     // Показ ленты фиксируется, пока главная на экране; новый эпизод решает use case.
@@ -96,20 +117,21 @@ internal fun HomeRoute(navigator: AppNavigator) {
             onIntent = viewModel::onIntent,
             onOpenProduct = { navigator.push(Destinations.product(it)) },
             onOpenCategory = { navigator.push(Destinations.catalogCategory(it)) },
+            onOpenAllReplenishment = { navigator.push(Destinations.REPLENISHMENT_ALL) },
             onOpenSearch = { navigator.open(Destinations.CATALOG) },
             onOpenDemo = { navigator.push(Destinations.DEMO) },
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(8.dp))
+        FreshSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     state: State,
     onIntent: (Intent) -> Unit,
     onOpenProduct: (String) -> Unit,
     onOpenCategory: (String) -> Unit,
+    onOpenAllReplenishment: () -> Unit,
     onOpenSearch: () -> Unit,
     onOpenDemo: () -> Unit,
 ) {
@@ -192,10 +214,10 @@ fun HomeScreen(
                     inCart = state.inCart,
                     horizontalPadding = padding,
                     onOpen = onOpenProduct,
+                    onOpenAll = onOpenAllReplenishment,
                     onAdd = { onIntent(Intent.AddFromFeed(it)) },
                     onQuantityChange = { id, qty -> onIntent(Intent.ChangeQuantity(id, qty)) },
                     onStillHave = { onIntent(Intent.StillHave(it)) },
-                    onLater = { onIntent(Intent.Later(it)) },
                 )
             }
         }

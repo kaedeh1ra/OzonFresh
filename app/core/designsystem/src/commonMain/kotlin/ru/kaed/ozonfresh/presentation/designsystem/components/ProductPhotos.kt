@@ -12,15 +12,18 @@ import ru.kaed.ozonfresh.presentation.designsystem.resources.product_butter
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_capsules
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_catfood
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_cheese
+import ru.kaed.ozonfresh.presentation.designsystem.resources.product_chicken
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_coffee
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_cottage
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_croissant
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_cucumbers
+import ru.kaed.ozonfresh.presentation.designsystem.resources.product_dishsoap
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_eggs
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_juice
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_kefir
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_litter
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_milk
+import ru.kaed.ozonfresh.presentation.designsystem.resources.product_mince
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_oats
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_pasta
 import ru.kaed.ozonfresh.presentation.designsystem.resources.product_sponges
@@ -74,15 +77,18 @@ private val PRODUCT_PHOTOS: Map<String, DrawableResource> = mapOf(
     "capsules" to Res.drawable.product_capsules,
     "catfood" to Res.drawable.product_catfood,
     "cheese" to Res.drawable.product_cheese,
+    "chicken" to Res.drawable.product_chicken,
     "coffee" to Res.drawable.product_coffee,
     "cottage" to Res.drawable.product_cottage,
     "croissant" to Res.drawable.product_croissant,
     "cucumbers" to Res.drawable.product_cucumbers,
+    "dishsoap" to Res.drawable.product_dishsoap,
     "eggs" to Res.drawable.product_eggs,
     "juice" to Res.drawable.product_juice,
     "kefir" to Res.drawable.product_kefir,
     "litter" to Res.drawable.product_litter,
     "milk" to Res.drawable.product_milk,
+    "mince" to Res.drawable.product_mince,
     "oats" to Res.drawable.product_oats,
     "pasta" to Res.drawable.product_pasta,
     "sponges" to Res.drawable.product_sponges,

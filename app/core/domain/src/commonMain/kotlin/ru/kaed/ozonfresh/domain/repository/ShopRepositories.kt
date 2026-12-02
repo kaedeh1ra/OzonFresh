@@ -17,12 +17,15 @@ import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentFeedback
 
 interface CatalogRepository {
     val categories: List<Category>
+    val productsFlow: StateFlow<List<Product>>
     val products: List<Product>
 
     /** Подборка «Хиты недели». */
     val weeklyHits: List<Product>
 
     fun product(id: String): Product?
+    fun addProduct(product: Product)
+    fun reset()
 }
 
 /** История покупок демо-клиента. */
@@ -31,6 +34,7 @@ interface PurchaseRepository {
 
     fun nextOrderId(): String
     fun add(purchases: List<Purchase>)
+    fun clear()
     fun reset()
 }
 
@@ -62,11 +66,12 @@ interface DemoSettingsRepository {
     fun reset()
 }
 
-/** Ответы клиента в ленте: «Ещё есть» и «Позже». */
+/** Ответы клиента в ленте: «Ещё есть» и «Больше не предлагать». */
 interface ReplenishmentFeedbackRepository {
     val feedback: StateFlow<Map<String, ReplenishmentFeedback>>
 
     fun put(feedback: ReplenishmentFeedback)
+    fun remove(productId: String)
     fun reset()
 }
 

@@ -2,6 +2,7 @@ package ru.kaed.ozonfresh.domain.usecase.shop
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import ru.kaed.ozonfresh.domain.model.CartSource
 import ru.kaed.ozonfresh.domain.model.Category
@@ -36,6 +37,7 @@ data class CartSummary(val items: List<CartItem>) {
 
 class GetCatalogUseCase(private val catalog: CatalogRepository) {
     val categories: List<Category> get() = catalog.categories
+    val productsFlow: StateFlow<List<Product>> get() = catalog.productsFlow
     val products: List<Product> get() = catalog.products
     val weeklyHits: List<Product> get() = catalog.weeklyHits
     fun product(id: String): Product? = catalog.product(id)
@@ -45,9 +47,10 @@ class ObserveCartUseCase(
     private val cart: CartRepository,
     private val catalog: CatalogRepository,
 ) {
-    operator fun invoke(): Flow<CartSummary> = cart.lines.map { lines ->
+    operator fun invoke(): Flow<CartSummary> = combine(cart.lines, catalog.productsFlow) { lines, products ->
+        val byId = products.associateBy { it.id }
         CartSummary(lines.mapNotNull { line ->
-            catalog.product(line.productId)?.let { CartItem(it, line.quantity, line.source) }
+            byId[line.productId]?.let { CartItem(it, line.quantity, line.source) }
         })
     }
 

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +49,7 @@ import ru.kaed.ozonfresh.navigation.FeatureHost
 import ru.kaed.ozonfresh.navigation.FeaturePlugin
 import ru.kaed.ozonfresh.navigation.screen
 import ru.kaed.ozonfresh.presentation.designsystem.components.CategoryTile
+import ru.kaed.ozonfresh.presentation.designsystem.components.FreshSnackbarHost
 import ru.kaed.ozonfresh.presentation.designsystem.components.GRID_EDGE
 import ru.kaed.ozonfresh.presentation.designsystem.components.GRID_GAP
 import ru.kaed.ozonfresh.presentation.designsystem.components.LocalWindowWidth
@@ -115,6 +115,9 @@ class CatalogViewModel(
     CatalogContract.State(categories = catalog.categories, products = catalog.products, address = today.address),
 ) {
     init {
+        catalog.productsFlow.onEach { products ->
+            setState { copy(products = products) }
+        }.launchIn(viewModelScope)
         observeCart().onEach { cart ->
             setState { copy(inCart = cart.items.associate { it.product.id to it.quantity }) }
         }.launchIn(viewModelScope)
@@ -150,7 +153,7 @@ private fun CatalogRoute(categoryId: String?, navigator: AppNavigator) {
                 }
             },
         )
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(8.dp))
+        FreshSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter))
     }
 }
 
@@ -250,7 +253,7 @@ private val PROMO_TILES = listOf(
 private val CATALOG_SECTIONS = listOf(
     CatalogSection(
         "Продукты",
-        listOf(TileSpec("dairy", rows = 2), TileSpec("fruits", cols = 2), TileSpec("bakery"), TileSpec("grocery")),
+        listOf(TileSpec("dairy", rows = 2), TileSpec("fruits", cols = 2), TileSpec("meat"), TileSpec("bakery"), TileSpec("grocery")),
     ),
     CatalogSection("Напитки", listOf(TileSpec("drinks"), TileSpec("coffee", cols = 2))),
     CatalogSection("Для дома и питомцев", listOf(TileSpec("pets", cols = 2), TileSpec("household"))),

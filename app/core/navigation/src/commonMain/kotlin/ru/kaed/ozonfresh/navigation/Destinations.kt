@@ -11,6 +11,9 @@ object Destinations {
     const val CART = "cart"
     const val READY = "ready"
 
+    /** Экран «Все товары» из ленты «Пора пополнить». */
+    const val REPLENISHMENT_ALL = "replenishment/all"
+
     /** Демо-панель для защиты: открывается крестиком в шапке или долгим нажатием на адрес. */
     const val DEMO = "demo"
 

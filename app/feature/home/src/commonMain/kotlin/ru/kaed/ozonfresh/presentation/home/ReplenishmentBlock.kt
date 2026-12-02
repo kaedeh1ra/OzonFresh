@@ -1,7 +1,11 @@
 package ru.kaed.ozonfresh.presentation.home
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -17,11 +21,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -35,17 +39,14 @@ import ru.kaed.ozonfresh.presentation.designsystem.components.CarouselPriceStyle
 import ru.kaed.ozonfresh.presentation.designsystem.components.NameWithUnit
 import ru.kaed.ozonfresh.presentation.designsystem.components.ProductImage
 import ru.kaed.ozonfresh.presentation.designsystem.components.QuantityStepper
-import ru.kaed.ozonfresh.presentation.designsystem.components.SectionTitle
 import ru.kaed.ozonfresh.presentation.designsystem.components.ShopSection
 import ru.kaed.ozonfresh.presentation.designsystem.theme.FreshColors
 
-
-/** Шире обычной карусели (126 dp): на карточке бейдж «Скоро закончится», кнопка и «Ещё есть» / «Позже». */
-private val CARD_WIDTH = 146.dp
+private val CARD_WIDTH = 156.dp
 
 /**
- * Блок «Пора пополнить»: белая секция выше обычных подборок. Только подсказки: «Добавить» кладёт
- * товар в обычную корзину, цена обычная, без подписок и скидок.
+ * Блок «Пора пополнить»: чистая секция в стиле Ozon Fresh без цветного свечения.
+ * На карточке только 2 действия: «Добавить» и «Ещё есть дома».
  */
 @Composable
 internal fun ReplenishmentBlock(
@@ -54,21 +55,49 @@ internal fun ReplenishmentBlock(
     inCart: Map<String, Int>,
     horizontalPadding: Dp,
     onOpen: (String) -> Unit,
+    onOpenAll: () -> Unit,
     onAdd: (ReplenishmentItem) -> Unit,
     onQuantityChange: (String, Int) -> Unit,
     onStillHave: (ReplenishmentItem) -> Unit,
-    onLater: (ReplenishmentItem) -> Unit,
 ) {
-    ShopSection(contentPadding = 20.dp, bottomPadding = 12.dp) {
-        SectionTitle(
-            "Пора пополнить",
-            Modifier.padding(horizontal = horizontalPadding),
-            subtitle = "Подобрали по вашим прошлым заказам",
+    ShopSection(contentPadding = 18.dp, bottomPadding = 16.dp) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                "Пора пополнить",
+                style = MaterialTheme.typography.headlineSmall,
+                color = FreshColors.Ink,
+                modifier = Modifier.weight(1f),
+            )
+            Box(
+                Modifier
+                    .clip(CircleShape)
+                    .background(FreshColors.Card)
+                    .clickable(role = Role.Button, onClickLabel = "Все товары", onClick = onOpenAll)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    "Все товары →",
+                    color = FreshColors.TealText,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+        Text(
+            "Знакомые товары, которые могут скоро закончиться",
+            style = MaterialTheme.typography.bodyLarge,
+            color = FreshColors.Muted,
+            modifier = Modifier.padding(horizontal = horizontalPadding).padding(top = 3.dp),
         )
         LazyRow(
             contentPadding = PaddingValues(horizontal = horizontalPadding),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(top = 14.dp),
         ) {
             items(items, key = { it.product.id }) { item ->
                 ReplenishmentCard(
@@ -79,7 +108,6 @@ internal fun ReplenishmentBlock(
                     onAdd = { onAdd(item) },
                     onQuantityChange = { onQuantityChange(item.product.id, it) },
                     onStillHave = { onStillHave(item) },
-                    onLater = { onLater(item) },
                 )
             }
         }
@@ -95,34 +123,53 @@ private fun ReplenishmentCard(
     onAdd: () -> Unit,
     onQuantityChange: (Int) -> Unit,
     onStillHave: () -> Unit,
-    onLater: () -> Unit,
 ) {
     val product = item.product
     val overdue = item.daysUntilDue(today) <= 0
-    Column(Modifier.width(CARD_WIDTH)) {
-        Column(Modifier.clip(RoundedCornerShape(24.dp)).clickable(onClick = onOpen)) {
-            ProductImage(product.emoji, Modifier.fillMaxWidth().aspectRatio(1f), productId = product.id) {
+    val cardShape = RoundedCornerShape(20.dp)
+    Column(
+        Modifier
+            .width(CARD_WIDTH)
+            .clip(cardShape)
+            .background(FreshColors.Surface)
+            .border(BorderStroke(1.dp, FreshColors.Line), cardShape)
+            .padding(8.dp),
+    ) {
+        Column(Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onOpen)) {
+            ProductImage(
+                emoji = product.emoji,
+                modifier = Modifier.fillMaxWidth().aspectRatio(1f),
+                shape = RoundedCornerShape(14.dp),
+                productId = product.id,
+            ) {
                 Badge(
                     text = if (overdue) "Пора пополнить" else "Скоро закончится",
                     background = if (overdue) FreshColors.Pink else FreshColors.Teal,
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
                 )
             }
             Text(
                 product.price.rub(),
-                style = CarouselPriceStyle,
-                modifier = Modifier.padding(start = 4.dp, top = 8.dp),
+                style = CarouselPriceStyle.copy(fontSize = 18.sp),
+                color = FreshColors.Ink,
+                modifier = Modifier.padding(start = 2.dp, top = 8.dp),
+            )
+            NameWithUnit(
+                name = product.name,
+                unit = product.unit,
+                modifier = Modifier.padding(horizontal = 2.dp).padding(top = 2.dp),
+                lines = 2,
+                minLines = 2,
             )
             Text(
-                "Берёте раз в ${item.forecast.intervalDays} дн.",
+                "Раз в ${item.forecast.intervalDays} дн.",
                 color = FreshColors.TealText,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+                modifier = Modifier.padding(start = 2.dp, top = 3.dp),
             )
-            NameWithUnit(product.name, product.unit, Modifier.padding(start = 4.dp, end = 4.dp, top = 2.dp))
         }
 
         if (quantity == 0) {
@@ -132,26 +179,30 @@ private fun ReplenishmentCard(
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(36.dp),
             ) {
-                Text("Добавить", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp))
+                Text("Добавить", style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp))
             }
         } else {
             QuantityStepper(quantity, onQuantityChange, Modifier.padding(top = 8.dp).fillMaxWidth(), height = 36.dp)
         }
 
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            SmallAction("Ещё есть", onStillHave)
-            SmallAction("Позже", onLater)
+        Box(
+            Modifier
+                .padding(top = 6.dp)
+                .fillMaxWidth()
+                .height(32.dp)
+                .clip(CircleShape)
+                .background(FreshColors.Card)
+                .clickable(role = Role.Button, onClickLabel = "Ещё есть дома", onClick = onStillHave),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "Ещё есть дома",
+                color = FreshColors.Muted,
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-    }
-}
-
-@Composable
-private fun SmallAction(text: String, onClick: () -> Unit) {
-    TextButton(
-        onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp),
-        modifier = Modifier.height(32.dp),
-    ) {
-        Text(text, color = FreshColors.Muted, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp), fontWeight = FontWeight.SemiBold)
     }
 }

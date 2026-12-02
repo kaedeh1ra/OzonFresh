@@ -117,17 +117,39 @@ class ReplenishmentEngineTest {
     }
 
     @Test
-    fun laterHidesForTwoDaysWithoutChangingDue() {
+    fun dismissExcludesProductUntilResetEvenAfterNewPurchase() {
         val shown = milkItem("2026-11-05")
-        val answers = mapOf("milk" to engine.later(day("2026-11-05"), shown, current = null))
+        val answers = mapOf("milk" to engine.dismiss(shown, current = null))
 
         assertTrue(feed("2026-11-05", feedback = answers).isEmpty())
-        assertTrue(feed("2026-11-06", feedback = answers).isEmpty())
-        assertEquals(ReplenishmentStatus.HIDDEN_LATER, milkItem("2026-11-06", feedback = answers).status)
+        assertEquals(ReplenishmentStatus.DISMISSED, milkItem("2026-11-05", feedback = answers).status)
 
-        val back = milkItem("2026-11-07", feedback = answers)
-        assertEquals(ReplenishmentStatus.SHOWN, back.status)
-        assertEquals(day("2026-11-05"), back.dueDate)
+        val historyWithNewPurchase = milkHistory + Purchase("o5", "milk", day("2026-11-06"), 1)
+        assertTrue(feed("2026-11-13", purchases = historyWithNewPurchase, feedback = answers).isEmpty())
+        assertEquals(
+            ReplenishmentStatus.DISMISSED,
+            milkItem("2026-11-13", purchases = historyWithNewPurchase, feedback = answers).status,
+        )
+    }
+
+    @Test
+    fun feedSortsByUrgencyClosestToRunningOutFirst() {
+        val eggs = Product("eggs", "Яйца", "dairy", "10 шт", 139, "🥚")
+        val bread = Product("bread", "Хлеб", "bakery", "300 г", 69, "🍞")
+        val allProducts = listOf(eggs, milk, bread)
+        val allStock = listOf(Stock("eggs", 10), Stock("milk", 10), Stock("bread", 10))
+        val history = milkHistory + listOf(
+            // Хлеб: интервал 4 дня, последняя 30 окт → срок 3 ноя (просрочен на 2 дня от 5 ноя)
+            Purchase("b1", "bread", day("2026-10-22"), 1),
+            Purchase("b2", "bread", day("2026-10-26"), 1),
+            Purchase("b3", "bread", day("2026-10-30"), 1),
+            // Яйца: интервал 10 дней, последняя 28 окт → срок 7 ноя (через 2 дня от 5 ноя)
+            Purchase("e1", "eggs", day("2026-10-08"), 1),
+            Purchase("e2", "eggs", day("2026-10-18"), 1),
+            Purchase("e3", "eggs", day("2026-10-28"), 1),
+        )
+        val ids = engine.feed(day("2026-11-05"), allProducts, history, allStock).map { it.product.id }
+        assertEquals(listOf("bread", "milk", "eggs"), ids)
     }
 
     @Test

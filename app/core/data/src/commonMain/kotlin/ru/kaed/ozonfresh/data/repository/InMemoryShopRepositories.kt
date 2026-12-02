@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import ru.kaed.ozonfresh.data.mock.MockShopData
+import ru.kaed.ozonfresh.data.platform.currentSystemDay
 import ru.kaed.ozonfresh.domain.model.CartLine
 import ru.kaed.ozonfresh.domain.model.CartSource
 import ru.kaed.ozonfresh.domain.model.Category
@@ -28,14 +29,31 @@ import ru.kaed.ozonfresh.domain.repository.StockRepository
 
 class MockCatalogRepository : CatalogRepository {
     override val categories: List<Category> = MockShopData.categories
-    override val products: List<Product> = MockShopData.products
-    private val byId = products.associateBy { it.id }
-    override val weeklyHits: List<Product> = MockShopData.weeklyHitIds.mapNotNull { byId[it] }
-    override fun product(id: String): Product? = byId[id]
+    private val _products = MutableStateFlow(MockShopData.products)
+    override val productsFlow: StateFlow<List<Product>> = _products.asStateFlow()
+    override val products: List<Product> get() = _products.value
+
+    override val weeklyHits: List<Product>
+        get() {
+            val byId = _products.value.associateBy { it.id }
+            return MockShopData.weeklyHitIds.mapNotNull { byId[it] }
+        }
+
+    override fun product(id: String): Product? = _products.value.firstOrNull { it.id == id }
+
+    override fun addProduct(product: Product) = _products.update { list ->
+        list.filterNot { it.id == product.id } + product
+    }
+
+    override fun reset() {
+        _products.value = MockShopData.products
+    }
 }
 
-class InMemoryPurchaseRepository : PurchaseRepository {
-    private val _purchases = MutableStateFlow(MockShopData.purchases)
+class InMemoryPurchaseRepository(
+    private val todayProvider: () -> Day = ::currentSystemDay,
+) : PurchaseRepository {
+    private val _purchases = MutableStateFlow(MockShopData.purchases(todayProvider()))
     override val purchases: StateFlow<List<Purchase>> = _purchases.asStateFlow()
     private var nextNumber = FIRST_NEW_ORDER
 
@@ -43,8 +61,13 @@ class InMemoryPurchaseRepository : PurchaseRepository {
 
     override fun add(purchases: List<Purchase>) = _purchases.update { it + purchases }
 
+    override fun clear() {
+        _purchases.value = emptyList()
+        nextNumber = FIRST_NEW_ORDER
+    }
+
     override fun reset() {
-        _purchases.value = MockShopData.purchases
+        _purchases.value = MockShopData.purchases(todayProvider())
         nextNumber = FIRST_NEW_ORDER
     }
 
@@ -58,7 +81,12 @@ class InMemoryStockRepository : StockRepository {
     override val stock: StateFlow<List<Stock>> = _stock.asStateFlow()
 
     override fun set(productId: String, quantity: Int) = _stock.update { list ->
-        list.map { if (it.productId == productId) it.copy(quantity = quantity.coerceAtLeast(0)) else it }
+        val safeQty = quantity.coerceAtLeast(0)
+        if (list.any { it.productId == productId }) {
+            list.map { if (it.productId == productId) it.copy(quantity = safeQty) else it }
+        } else {
+            list + Stock(productId, safeQty)
+        }
     }
 
     override fun reset() {
@@ -91,8 +119,10 @@ class InMemoryCartRepository : CartRepository {
     }
 }
 
-class InMemoryDemoSettingsRepository : DemoSettingsRepository {
-    private val _today = MutableStateFlow(MockShopData.DEMO_TODAY)
+class InMemoryDemoSettingsRepository(
+    private val todayProvider: () -> Day = ::currentSystemDay,
+) : DemoSettingsRepository {
+    private val _today = MutableStateFlow(todayProvider())
     override val today: StateFlow<Day> = _today.asStateFlow()
     private val _group = MutableStateFlow(ExperimentGroup.TEST)
     override val group: StateFlow<ExperimentGroup> = _group.asStateFlow()
@@ -107,7 +137,7 @@ class InMemoryDemoSettingsRepository : DemoSettingsRepository {
     }
 
     override fun reset() {
-        _today.value = MockShopData.DEMO_TODAY
+        _today.value = todayProvider()
         _group.value = ExperimentGroup.TEST
     }
 }
@@ -117,6 +147,8 @@ class InMemoryReplenishmentFeedbackRepository : ReplenishmentFeedbackRepository 
     override val feedback: StateFlow<Map<String, ReplenishmentFeedback>> = _feedback.asStateFlow()
 
     override fun put(feedback: ReplenishmentFeedback) = _feedback.update { it + (feedback.productId to feedback) }
+
+    override fun remove(productId: String) = _feedback.update { it - productId }
 
     override fun reset() {
         _feedback.value = emptyMap()

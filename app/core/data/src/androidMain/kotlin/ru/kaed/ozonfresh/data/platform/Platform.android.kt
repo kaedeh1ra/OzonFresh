@@ -2,6 +2,8 @@ package ru.kaed.ozonfresh.data.platform
 
 import android.content.Context
 import android.content.SharedPreferences
+import ru.kaed.ozonfresh.domain.model.Day
+import java.util.Calendar
 
 internal actual val apiBaseUrl: String
     get() = AndroidPlatform.requireInit().apiBaseUrl
@@ -31,4 +33,13 @@ internal actual fun platformStorageGet(key: String): String? =
 
 internal actual fun platformStorageSet(key: String, value: String) {
     AndroidPlatform.requireInit().prefs.edit().putString(key, value).apply()
+}
+
+actual fun currentSystemDay(): Day {
+    val cal = Calendar.getInstance()
+    return Day.of(
+        cal.get(Calendar.YEAR),
+        cal.get(Calendar.MONTH) + 1,
+        cal.get(Calendar.DAY_OF_MONTH),
+    )
 }
