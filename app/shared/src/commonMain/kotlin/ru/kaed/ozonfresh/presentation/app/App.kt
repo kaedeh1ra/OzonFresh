@@ -1,5 +1,6 @@
 package ru.kaed.ozonfresh.presentation.app
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseInCubic
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.animateFloatAsState
@@ -9,7 +10,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,7 +28,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.paddingFromBaseline
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -43,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,8 +57,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -62,9 +70,12 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.delay
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import ru.kaed.ozonfresh.domain.model.rub
+import ru.kaed.ozonfresh.domain.replenishment.DemoPushNotification
+import ru.kaed.ozonfresh.domain.usecase.replenishment.ObserveDemoPushUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.CartSummary
 import ru.kaed.ozonfresh.domain.usecase.shop.DELIVERY_FEE
 import ru.kaed.ozonfresh.domain.usecase.shop.FREE_DELIVERY_FROM
@@ -100,7 +111,10 @@ private fun NavBackStackEntry.isSheet(tabSections: Set<String>): Boolean = desti
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun App(navController: NavHostController = rememberNavController()) {
+fun App(
+    navController: NavHostController = rememberNavController(),
+    openReplenishmentTrigger: Int = 0,
+) {
     AppTheme {
         val koin = getKoin()
         val plugins = remember(koin) { koin.getAll<FeaturePlugin>() }
@@ -113,6 +127,22 @@ fun App(navController: NavHostController = rememberNavController()) {
             }
         }
         val observeCart = koinInject<ObserveCartUseCase>()
+        val observeDemoPush = koinInject<ObserveDemoPushUseCase>()
+        val activePush by observeDemoPush().collectAsState()
+        var displayedPush by remember { mutableStateOf<DemoPushNotification?>(null) }
+        if (activePush != null) displayedPush = activePush
+
+        LaunchedEffect(activePush?.id) {
+            if (activePush != null) {
+                delay(12_000)
+                observeDemoPush.dismiss()
+            }
+        }
+        LaunchedEffect(openReplenishmentTrigger) {
+            if (openReplenishmentTrigger > 0 && navController.currentDestination?.route != Destinations.REPLENISHMENT_ALL) {
+                navigator.push(Destinations.REPLENISHMENT_ALL)
+            }
+        }
         val backStackEntry by navController.currentBackStackEntryAsState()
         val route = backStackEntry?.destination?.route
         val currentPlugin = plugins.firstOrNull { route in it.routes }
@@ -236,7 +266,111 @@ fun App(navController: NavHostController = rememberNavController()) {
                         plugins.forEach { plugin -> with(plugin) { register(host) } }
                     }
                 }
+
+                AnimatedVisibility(
+                    visible = activePush != null,
+                    enter = slideInVertically(tween(300)) { -it } + fadeIn(tween(220)),
+                    exit = slideOutVertically(tween(240)) { -it } + fadeOut(tween(180)),
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .statusBarsPadding()
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                        .widthIn(max = READABLE_WIDTH),
+                ) {
+                    displayedPush?.let { notification ->
+                        HeadsUpPushBanner(
+                            notification = notification,
+                            onClick = {
+                                observeDemoPush.dismiss()
+                                if (navController.currentDestination?.route != Destinations.REPLENISHMENT_ALL) {
+                                    navigator.push(Destinations.REPLENISHMENT_ALL)
+                                }
+                            },
+                            onDismiss = observeDemoPush::dismiss,
+                        )
+                    }
+                }
             }
+        }
+    }
+}
+
+/** Реалистичный системный heads-up push-баннер поверх экрана для демонстрации и скриншотов. */
+@Composable
+private fun HeadsUpPushBanner(
+    notification: DemoPushNotification,
+    onClick: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val shape = RoundedCornerShape(22.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(14.dp, shape)
+            .clip(shape)
+            .background(FreshColors.Surface)
+            .border(BorderStroke(1.dp, FreshColors.Line), shape)
+            .clickable(role = Role.Button, onClickLabel = "Открыть «Пора пополнить»", onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
+    ) {
+        Box(
+            Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(FreshColors.Teal),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavIconView(NavIcon.BellFilled, FreshColors.White, size = 21.dp)
+        }
+        Column(
+            Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    text = notification.title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 13.5.sp),
+                    color = FreshColors.Ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                Text(
+                    text = "сейчас",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FreshColors.Muted,
+                )
+            }
+            Text(
+                text = notification.body,
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp, lineHeight = 17.sp),
+                color = FreshColors.Ink,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "Открыть «Пора пополнить» →",
+                style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                fontWeight = FontWeight.SemiBold,
+                color = FreshColors.TealText,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+        Box(
+            Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(FreshColors.Card)
+                .clickable(role = Role.Button, onClickLabel = "Закрыть уведомление", onClick = onDismiss),
+            contentAlignment = Alignment.Center,
+        ) {
+            NavIconView(NavIcon.Close, FreshColors.Muted, size = 14.dp)
         }
     }
 }

@@ -105,6 +105,24 @@ internal fun HomeRoute(navigator: AppNavigator) {
                     )
                 }
             }
+
+            is Effect.ShowPushUndo -> scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(
+                    message = effect.message,
+                    actionLabel = "Отменить",
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.onIntent(
+                        Intent.SetPush(
+                            productId = effect.productId,
+                            productName = effect.productName,
+                            subscribed = effect.previousSubscribed,
+                        ),
+                    )
+                }
+            }
         }
     }
     // Показ ленты фиксируется, пока главная на экране; новый эпизод решает use case.
@@ -212,12 +230,14 @@ fun HomeScreen(
                     items = state.visibleFeed,
                     today = today,
                     inCart = state.inCart,
+                    pushSubscribedIds = state.pushSubscribedIds,
                     horizontalPadding = padding,
                     onOpen = onOpenProduct,
                     onOpenAll = onOpenAllReplenishment,
                     onAdd = { onIntent(Intent.AddFromFeed(it)) },
                     onQuantityChange = { id, qty -> onIntent(Intent.ChangeQuantity(id, qty)) },
                     onStillHave = { onIntent(Intent.StillHave(it)) },
+                    onTogglePush = { onIntent(Intent.TogglePush(it.product.id, it.product.name)) },
                 )
             }
         }

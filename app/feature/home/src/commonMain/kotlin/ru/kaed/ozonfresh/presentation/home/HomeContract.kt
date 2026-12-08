@@ -22,6 +22,8 @@ object HomeContract {
         val inCart: Map<String, Int> = emptyMap(),
         /** Сумма товаров в корзине: купон «Доставка 0 ₽» показывает, сколько осталось. */
         val cartTotal: Int = 0,
+        /** Товары, на которые клиент включил опциональное push-напоминание. */
+        val pushSubscribedIds: Set<String> = emptySet(),
     ) {
         /** Что видит клиент: в контрольной группе A/B-теста блока нет. */
         val visibleFeed: List<ReplenishmentItem> get() = feed?.visible.orEmpty()
@@ -38,6 +40,8 @@ object HomeContract {
             val previousFeedback: ReplenishmentFeedback?,
         ) : Intent
         data class Dismiss(val item: ReplenishmentItem) : Intent
+        data class TogglePush(val productId: String, val productName: String) : Intent
+        data class SetPush(val productId: String, val productName: String, val subscribed: Boolean) : Intent
         data class Add(val productId: String) : Intent
         data class ChangeQuantity(val productId: String, val quantity: Int) : Intent
 
@@ -52,6 +56,13 @@ object HomeContract {
             val productId: String,
             val productName: String,
             val previousFeedback: ReplenishmentFeedback?,
+        ) : Effect
+
+        data class ShowPushUndo(
+            val message: String,
+            val productId: String,
+            val productName: String,
+            val previousSubscribed: Boolean,
         ) : Effect
     }
 }

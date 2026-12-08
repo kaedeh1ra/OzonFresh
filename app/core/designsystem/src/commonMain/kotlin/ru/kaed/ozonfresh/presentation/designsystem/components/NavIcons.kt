@@ -20,7 +20,7 @@ import ru.kaed.ozonfresh.presentation.designsystem.theme.FreshColors
 // Иконки нарисованы на Canvas: отдельная библиотека иконок ради нескольких штук не нужна.
 // Вкладки — залитые фигуры, как в нижней навигации референса; служебные (поиск, назад) — линиями.
 
-enum class NavIcon { Home, Products, Catalog, Ready, Cart, Profile, List, Search, Back, ChevronDown, Close, Heart, Star, Comment }
+enum class NavIcon { Home, Products, Catalog, Ready, Cart, Profile, List, Search, Back, ChevronDown, Close, Heart, Star, Comment, Bell, BellFilled }
 
 @Composable
 fun NavIconView(icon: NavIcon, color: Color, modifier: Modifier = Modifier, size: Dp = 24.dp, cutout: Color = FreshColors.Surface) {
@@ -98,6 +98,9 @@ fun NavIconView(icon: NavIcon, color: Color, modifier: Modifier = Modifier, size
                 }
                 drawPath(path, color)
             }
+
+            NavIcon.Bell -> bell(w, color, filled = false)
+            NavIcon.BellFilled -> bell(w, color, filled = true)
         }
     }
 }
@@ -212,4 +215,31 @@ private fun DrawScope.list(w: Float, color: Color, stroke: Stroke) {
         val end = if (i == 2) 0.54f else 0.68f
         drawLine(color, Offset(w * 0.32f, w * y), Offset(w * end, w * y), stroke.width, StrokeCap.Round)
     }
+}
+
+private fun DrawScope.bell(w: Float, color: Color, filled: Boolean) {
+    val body = Path().apply {
+        moveTo(w * 0.5f, w * 0.14f)
+        cubicTo(w * 0.31f, w * 0.14f, w * 0.24f, w * 0.29f, w * 0.24f, w * 0.47f)
+        lineTo(w * 0.24f, w * 0.62f)
+        lineTo(w * 0.15f, w * 0.74f)
+        lineTo(w * 0.85f, w * 0.74f)
+        lineTo(w * 0.76f, w * 0.62f)
+        lineTo(w * 0.76f, w * 0.47f)
+        cubicTo(w * 0.76f, w * 0.29f, w * 0.69f, w * 0.14f, w * 0.5f, w * 0.14f)
+        close()
+    }
+    val stroke = Stroke(width = w * 0.085f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    if (filled) {
+        drawPath(body, color)
+    } else {
+        drawPath(body, color, style = stroke)
+    }
+    // Верхнее ушко и язычок колокольчика.
+    drawLine(color, Offset(w * 0.5f, w * 0.08f), Offset(w * 0.5f, w * 0.15f), w * 0.09f, StrokeCap.Round)
+    val clapper = Path().apply {
+        moveTo(w * 0.40f, w * 0.78f)
+        quadraticTo(w * 0.5f, w * 0.92f, w * 0.60f, w * 0.78f)
+    }
+    drawPath(clapper, color, style = Stroke(width = w * 0.09f, cap = StrokeCap.Round))
 }

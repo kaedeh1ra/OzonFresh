@@ -13,3 +13,6 @@ internal expect fun platformStorageSet(key: String, value: String)
 
 /** Текущая системная календарная дата устройства. */
 expect fun currentSystemDay(): Day
+
+/** Показывает локальное системное push-уведомление на платформе (на Android — в шторке). */
+expect fun showPlatformPushNotification(title: String, body: String)

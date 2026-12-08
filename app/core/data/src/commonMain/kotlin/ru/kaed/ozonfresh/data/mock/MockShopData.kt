@@ -70,6 +70,9 @@ object MockShopData {
 
     val weeklyHitIds = listOf("chicken", "croissant", "avocado", "tomatoes", "juice", "cheese", "apples", "mince")
 
+    /** Товары с включённым push-напоминанием в начальном демо-состоянии (видно оба состояния: вкл/выкл). */
+    val defaultPushSubscribedIds: Set<String> = linkedSetOf("milk", "coffee")
+
     /** Остатки на складе адреса. Корм для кошек закончился. */
     val stock: List<Stock> = products.map { product ->
         Stock(product.id, if (product.id == "catfood") 0 else 12 + product.id.length * 3)

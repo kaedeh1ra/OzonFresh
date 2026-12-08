@@ -16,12 +16,14 @@ import ru.kaed.ozonfresh.domain.model.PilotEventType
 import ru.kaed.ozonfresh.domain.model.Product
 import ru.kaed.ozonfresh.domain.model.Purchase
 import ru.kaed.ozonfresh.domain.model.Stock
+import ru.kaed.ozonfresh.domain.replenishment.DemoPushNotification
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentFeedback
 import ru.kaed.ozonfresh.domain.repository.CartRepository
 import ru.kaed.ozonfresh.domain.repository.CatalogRepository
 import ru.kaed.ozonfresh.domain.repository.DemoSettingsRepository
 import ru.kaed.ozonfresh.domain.repository.PilotEventRepository
 import ru.kaed.ozonfresh.domain.repository.PurchaseRepository
+import ru.kaed.ozonfresh.domain.repository.PushSubscriptionRepository
 import ru.kaed.ozonfresh.domain.repository.ReplenishmentFeedbackRepository
 import ru.kaed.ozonfresh.domain.repository.StockRepository
 
@@ -175,5 +177,35 @@ class InMemoryPilotEventRepository : PilotEventRepository {
         _events.value = emptyList()
         windows.clear()
         episodes = 0
+    }
+}
+
+class InMemoryPushSubscriptionRepository : PushSubscriptionRepository {
+    private val _subscribedProductIds = MutableStateFlow(MockShopData.defaultPushSubscribedIds)
+    override val subscribedProductIds: StateFlow<Set<String>> = _subscribedProductIds.asStateFlow()
+
+    private val _activeBanner = MutableStateFlow<DemoPushNotification?>(null)
+    override val activeBanner: StateFlow<DemoPushNotification?> = _activeBanner.asStateFlow()
+
+    override fun setSubscribed(productId: String, subscribed: Boolean) = _subscribedProductIds.update { current ->
+        if (subscribed) current + productId else current - productId
+    }
+
+    override fun showBanner(notification: DemoPushNotification) {
+        _activeBanner.value = notification
+    }
+
+    override fun dismissBanner() {
+        _activeBanner.value = null
+    }
+
+    override fun clearSubscriptions() {
+        _subscribedProductIds.value = emptySet()
+        _activeBanner.value = null
+    }
+
+    override fun reset() {
+        _subscribedProductIds.value = MockShopData.defaultPushSubscribedIds
+        _activeBanner.value = null
     }
 }

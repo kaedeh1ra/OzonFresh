@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import ru.kaed.ozonfresh.domain.usecase.demo.DemoControlsUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.ObserveReplenishmentDiagnosticsUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.TriggerTestPushUseCase
 import ru.kaed.ozonfresh.presentation.demo.DemoContract.Effect
 import ru.kaed.ozonfresh.presentation.demo.DemoContract.Intent
 import ru.kaed.ozonfresh.presentation.demo.DemoContract.State
@@ -16,7 +17,14 @@ private const val RESTOCK_QUANTITY = 20
 class DemoViewModel(
     private val controls: DemoControlsUseCase,
     observeDiagnostics: ObserveReplenishmentDiagnosticsUseCase,
-) : MviViewModel<State, Intent, Effect>(State(today = controls.today.value, group = controls.group.value)) {
+    private val triggerTestPush: TriggerTestPushUseCase,
+) : MviViewModel<State, Intent, Effect>(
+    State(
+        today = controls.today.value,
+        group = controls.group.value,
+        pushSubscribedIds = controls.pushSubscribedIds.value,
+    ),
+) {
 
     init {
         controls.today.onEach { setState { copy(today = it) } }.launchIn(viewModelScope)
@@ -24,6 +32,7 @@ class DemoViewModel(
         controls.stock.onEach { list -> setState { copy(stock = list.associate { it.productId to it.quantity }) } }
             .launchIn(viewModelScope)
         controls.events.onEach { setState { copy(events = it) } }.launchIn(viewModelScope)
+        controls.pushSubscribedIds.onEach { setState { copy(pushSubscribedIds = it) } }.launchIn(viewModelScope)
         observeDiagnostics().onEach { setState { copy(diagnostics = it) } }.launchIn(viewModelScope)
     }
 
@@ -35,6 +44,11 @@ class DemoViewModel(
             is Intent.AddCustomProduct -> {
                 val created = controls.addCustomProduct(intent.input)
                 sendEffect(Effect.ShowMessage("Добавили «${created.name}»"))
+            }
+
+            Intent.SendTestPush -> {
+                triggerTestPush()
+                sendEffect(Effect.CloseDemoForPush)
             }
 
             Intent.ClearFeedForCustomOnly -> {

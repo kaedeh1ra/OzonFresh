@@ -14,6 +14,7 @@ object DemoContract {
         val diagnostics: ReplenishmentDiagnostics? = null,
         val stock: Map<String, Int> = emptyMap(),
         val events: List<PilotEvent> = emptyList(),
+        val pushSubscribedIds: Set<String> = emptySet(),
     ) {
         val metrics: Metrics get() = Metrics.from(events)
     }
@@ -26,6 +27,9 @@ object DemoContract {
         val stillHave: Int,
         val undoStillHave: Int,
         val dismissed: Int,
+        val pushSubscribed: Int,
+        val pushUnsubscribed: Int,
+        val pushSent: Int,
         val ordersWithFeed: Int,
         val outOfStockAtCheckout: Int,
     ) {
@@ -39,6 +43,9 @@ object DemoContract {
                     stillHave = count(PilotEventType.STILL_HAVE),
                     undoStillHave = count(PilotEventType.UNDO_STILL_HAVE),
                     dismissed = count(PilotEventType.DISMISS),
+                    pushSubscribed = count(PilotEventType.PUSH_SUBSCRIBED),
+                    pushUnsubscribed = count(PilotEventType.PUSH_UNSUBSCRIBED),
+                    pushSent = count(PilotEventType.PUSH_SENT),
                     ordersWithFeed = count(PilotEventType.ORDER_WITH_FEED),
                     outOfStockAtCheckout = count(PilotEventType.OUT_OF_STOCK_AT_CHECKOUT),
                 )
@@ -51,11 +58,13 @@ object DemoContract {
         data class SetGroup(val group: ExperimentGroup) : Intent
         data class SetInStock(val productId: String, val inStock: Boolean) : Intent
         data class AddCustomProduct(val input: CustomProductInput) : Intent
+        data object SendTestPush : Intent
         data object ClearFeedForCustomOnly : Intent
         data object Reset : Intent
     }
 
     sealed interface Effect {
         data class ShowMessage(val text: String) : Effect
+        data object CloseDemoForPush : Effect
     }
 }

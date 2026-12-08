@@ -11,6 +11,7 @@ import ru.kaed.ozonfresh.domain.model.PilotEventType
 import ru.kaed.ozonfresh.domain.model.Product
 import ru.kaed.ozonfresh.domain.model.Purchase
 import ru.kaed.ozonfresh.domain.model.Stock
+import ru.kaed.ozonfresh.domain.replenishment.DemoPushNotification
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentFeedback
 
 // Бэкенда нет: реализации в :app:core:data держат моковые данные в памяти, сброс возвращает исходные.
@@ -73,6 +74,23 @@ interface ReplenishmentFeedbackRepository {
     fun put(feedback: ReplenishmentFeedback)
     fun remove(productId: String)
     fun reset()
+}
+
+/** Опциональные подписки на push-уведомления по отдельным товарам и активный тестовый push-баннер. */
+interface PushSubscriptionRepository {
+    val subscribedProductIds: StateFlow<Set<String>>
+    val activeBanner: StateFlow<DemoPushNotification?>
+
+    fun setSubscribed(productId: String, subscribed: Boolean)
+    fun showBanner(notification: DemoPushNotification)
+    fun dismissBanner()
+    fun clearSubscriptions()
+    fun reset()
+}
+
+/** Отправка локального системного push-уведомления на платформе (на Android — в шторку). */
+fun interface PlatformPushNotifier {
+    fun show(title: String, body: String)
 }
 
 /** Лог событий пилота и учёт эпизодов. */

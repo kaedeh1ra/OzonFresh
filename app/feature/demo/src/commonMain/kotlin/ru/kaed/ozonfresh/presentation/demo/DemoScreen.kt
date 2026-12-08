@@ -68,6 +68,8 @@ import ru.kaed.ozonfresh.presentation.demo.DemoContract.Effect
 import ru.kaed.ozonfresh.presentation.demo.DemoContract.Intent
 import ru.kaed.ozonfresh.presentation.demo.DemoContract.State
 import ru.kaed.ozonfresh.presentation.designsystem.components.FreshSnackbarHost
+import ru.kaed.ozonfresh.presentation.designsystem.components.NavIcon
+import ru.kaed.ozonfresh.presentation.designsystem.components.NavIconView
 import ru.kaed.ozonfresh.presentation.designsystem.components.Pill
 import ru.kaed.ozonfresh.presentation.designsystem.components.READABLE_WIDTH
 import ru.kaed.ozonfresh.presentation.designsystem.components.ScreenHeader
@@ -88,6 +90,8 @@ internal fun DemoRoute(navigator: AppNavigator) {
                 snackbar.currentSnackbarData?.dismiss()
                 snackbar.showSnackbar(effect.text)
             }
+
+            Effect.CloseDemoForPush -> navigator.up()
         }
     }
     Box(Modifier.fillMaxSize()) {
@@ -109,6 +113,12 @@ fun DemoScreen(state: State, onIntent: (Intent) -> Unit, onBack: () -> Unit) {
             contentPadding = PaddingValues(start = padding, end = padding, bottom = 32.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            item(key = "push-demo") {
+                PushDemoCard(
+                    subscribedCount = state.pushSubscribedIds.size,
+                    onSendTestPush = { onIntent(Intent.SendTestPush) },
+                )
+            }
             item(key = "interview") {
                 InterviewSetupCard(
                     onAddProduct = { showAddDialog = true },
@@ -159,6 +169,32 @@ fun DemoScreen(state: State, onIntent: (Intent) -> Unit, onBack: () -> Unit) {
                 showAddDialog = false
             },
         )
+    }
+}
+
+@Composable
+private fun PushDemoCard(
+    subscribedCount: Int,
+    onSendTestPush: () -> Unit,
+) {
+    DemoCard(
+        "Push-напоминания по товарам",
+        "Подписано товаров: $subscribedCount. Кнопка вернёт на главный экран и покажет push-баннер поверх него (плюс системное уведомление на Android) — удобно для скриншота.",
+    ) {
+        Button(
+            onClick = onSendTestPush,
+            shape = CircleShape,
+            colors = ButtonDefaults.buttonColors(containerColor = FreshColors.Pink, contentColor = FreshColors.White),
+            modifier = Modifier.fillMaxWidth().height(44.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                NavIconView(NavIcon.BellFilled, FreshColors.White, size = 18.dp)
+                Text("Показать тестовый push", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp))
+            }
+        }
     }
 }
 
@@ -520,6 +556,9 @@ private fun MetricsCard(metrics: DemoContract.Metrics) {
             "«Ещё есть»" to metrics.stillHave,
             "«Отменить»" to metrics.undoStillHave,
             "«Больше не предлагать»" to metrics.dismissed,
+            "Подписка на push" to metrics.pushSubscribed,
+            "Отписка от push" to metrics.pushUnsubscribed,
+            "Показано тестовых push" to metrics.pushSent,
             "Оплачено заказов с товарами из ленты" to metrics.ordersWithFeed,
             "Товар закончился перед оплатой" to metrics.outOfStockAtCheckout,
         )
@@ -535,8 +574,12 @@ private fun MetricsCard(metrics: DemoContract.Metrics) {
 @Composable
 private fun EventRow(event: PilotEvent) {
     val accent = when (event.type) {
-        PilotEventType.FEED_SHOWN, PilotEventType.ORDER_WITH_FEED, PilotEventType.UNDO_STILL_HAVE -> FreshColors.Teal
-        PilotEventType.ADD -> FreshColors.Pink
+        PilotEventType.FEED_SHOWN,
+        PilotEventType.ORDER_WITH_FEED,
+        PilotEventType.UNDO_STILL_HAVE,
+        PilotEventType.PUSH_SUBSCRIBED,
+        -> FreshColors.Teal
+        PilotEventType.ADD, PilotEventType.PUSH_SENT -> FreshColors.Pink
         PilotEventType.OUT_OF_STOCK_AT_CHECKOUT, PilotEventType.DISMISS -> FreshColors.PinkDark
         else -> FreshColors.Muted
     }

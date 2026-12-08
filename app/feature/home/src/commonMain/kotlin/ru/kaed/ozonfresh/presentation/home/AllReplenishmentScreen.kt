@@ -24,6 +24,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,6 +53,8 @@ import ru.kaed.ozonfresh.presentation.designsystem.components.CarouselPriceStyle
 import ru.kaed.ozonfresh.presentation.designsystem.components.FreshSnackbarHost
 import ru.kaed.ozonfresh.presentation.designsystem.components.MessageState
 import ru.kaed.ozonfresh.presentation.designsystem.components.NameWithUnit
+import ru.kaed.ozonfresh.presentation.designsystem.components.NavIcon
+import ru.kaed.ozonfresh.presentation.designsystem.components.NavIconView
 import ru.kaed.ozonfresh.presentation.designsystem.components.ProductImage
 import ru.kaed.ozonfresh.presentation.designsystem.components.QuantityStepper
 import ru.kaed.ozonfresh.presentation.designsystem.components.READABLE_WIDTH
@@ -90,6 +94,24 @@ internal fun AllReplenishmentRoute(navigator: AppNavigator) {
                             productId = effect.productId,
                             productName = effect.productName,
                             previousFeedback = effect.previousFeedback,
+                        ),
+                    )
+                }
+            }
+
+            is Effect.ShowPushUndo -> scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(
+                    message = effect.message,
+                    actionLabel = "Отменить",
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) {
+                    viewModel.onIntent(
+                        Intent.SetPush(
+                            productId = effect.productId,
+                            productName = effect.productName,
+                            subscribed = effect.previousSubscribed,
                         ),
                     )
                 }
@@ -146,9 +168,11 @@ fun AllReplenishmentScreen(
                     item = item,
                     today = today,
                     quantity = state.inCart[item.product.id] ?: 0,
+                    pushEnabled = item.product.id in state.pushSubscribedIds,
                     onOpen = { onOpenProduct(item.product.id) },
                     onAdd = { onIntent(Intent.AddFromFeed(item)) },
                     onQuantityChange = { onIntent(Intent.ChangeQuantity(item.product.id, it)) },
+                    onTogglePush = { onIntent(Intent.TogglePush(item.product.id, item.product.name)) },
                     onStillHave = { onIntent(Intent.StillHave(item)) },
                     onDismiss = { onIntent(Intent.Dismiss(item)) },
                 )
@@ -162,9 +186,11 @@ private fun AllReplenishmentRow(
     item: ReplenishmentItem,
     today: Day,
     quantity: Int,
+    pushEnabled: Boolean,
     onOpen: () -> Unit,
     onAdd: () -> Unit,
     onQuantityChange: (Int) -> Unit,
+    onTogglePush: () -> Unit,
     onStillHave: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -229,6 +255,46 @@ private fun AllReplenishmentRow(
             }
         } else {
             QuantityStepper(quantity, onQuantityChange, Modifier.fillMaxWidth(), height = 40.dp)
+        }
+
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(if (pushEnabled) FreshColors.TealSoft else FreshColors.Card)
+                .clickable(
+                    role = Role.Switch,
+                    onClickLabel = "Push-напоминание",
+                    onClick = onTogglePush,
+                )
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            NavIconView(
+                icon = if (pushEnabled) NavIcon.BellFilled else NavIcon.Bell,
+                color = if (pushEnabled) FreshColors.TealText else FreshColors.Muted,
+                size = 18.dp,
+            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    "Push-напоминание",
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    color = if (pushEnabled) FreshColors.TealText else FreshColors.Ink,
+                )
+                Text(
+                    if (pushEnabled) "Напомним, когда начнёт заканчиваться" else "Нажмите, чтобы получать уведомления",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = FreshColors.Muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Switch(
+                checked = pushEnabled,
+                onCheckedChange = { onTogglePush() },
+                colors = SwitchDefaults.colors(checkedTrackColor = FreshColors.Teal),
+            )
         }
 
         Row(

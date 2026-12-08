@@ -5,6 +5,7 @@ import ru.kaed.ozonfresh.data.repository.InMemoryCartRepository
 import ru.kaed.ozonfresh.data.repository.InMemoryDemoSettingsRepository
 import ru.kaed.ozonfresh.data.repository.InMemoryPilotEventRepository
 import ru.kaed.ozonfresh.data.repository.InMemoryPurchaseRepository
+import ru.kaed.ozonfresh.data.repository.InMemoryPushSubscriptionRepository
 import ru.kaed.ozonfresh.data.repository.InMemoryReplenishmentFeedbackRepository
 import ru.kaed.ozonfresh.data.repository.InMemoryStockRepository
 import ru.kaed.ozonfresh.data.repository.MockCatalogRepository
@@ -13,9 +14,12 @@ import ru.kaed.ozonfresh.domain.model.Day
 import ru.kaed.ozonfresh.domain.model.PilotEventType
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentEngine
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentStatus
+import ru.kaed.ozonfresh.domain.repository.PlatformPushNotifier
 import ru.kaed.ozonfresh.domain.usecase.demo.CustomProductInput
 import ru.kaed.ozonfresh.domain.usecase.demo.DemoControlsUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.StillHaveUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.TogglePushSubscriptionUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.TriggerTestPushUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.UndoStillHaveUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.OrderResult
 import ru.kaed.ozonfresh.domain.usecase.shop.PlaceOrderUseCase
@@ -98,7 +102,8 @@ class MockScenarioTest {
         val purchases = InMemoryPurchaseRepository { referenceDay }
         val feedback = InMemoryReplenishmentFeedbackRepository()
         val cart = InMemoryCartRepository()
-        val controls = DemoControlsUseCase(catalog, settings, stock, events, purchases, feedback, cart)
+        val push = InMemoryPushSubscriptionRepository()
+        val controls = DemoControlsUseCase(catalog, settings, stock, events, purchases, feedback, cart, push)
 
         controls.clearFeedForCustomOnly()
         assertTrue(engine.feed(referenceDay, catalog.products, purchases.purchases.value, stock.stock.value).isEmpty())
@@ -146,6 +151,39 @@ class MockScenarioTest {
         assertEquals(initialCount + 1, purchases.purchases.value.size)
         assertEquals(
             listOf(PilotEventType.OUT_OF_STOCK_AT_CHECKOUT, PilotEventType.ORDER),
+            events.events.value.map { it.type },
+        )
+    }
+
+    @Test
+    fun pushSubscriptionDefaultsAndTestPushLogEvents() {
+        val catalog = MockCatalogRepository()
+        val push = InMemoryPushSubscriptionRepository()
+        val events = InMemoryPilotEventRepository()
+        val settings = InMemoryDemoSettingsRepository { referenceDay }
+        val togglePush = TogglePushSubscriptionUseCase(push, events, settings)
+        val received = mutableListOf<Pair<String, String>>()
+        val triggerPush = TriggerTestPushUseCase(
+            push = push,
+            catalog = catalog,
+            events = events,
+            settings = settings,
+            platformNotifier = PlatformPushNotifier { title, body -> received += title to body },
+        )
+
+        assertEquals(setOf("milk", "coffee"), push.subscribedProductIds.value)
+        val firstPush = triggerPush()
+        assertEquals("Ozon Fresh · Пора пополнить", firstPush.title)
+        assertEquals("Молоко и кофе, похоже, скоро закончатся — успеем привезти к утру", firstPush.body)
+        assertEquals(1, received.size)
+
+        val enabled = togglePush("bananas", "Бананы спелые")
+        assertTrue(enabled)
+        assertTrue("bananas" in push.subscribedProductIds.value)
+        val disabled = togglePush("coffee", "Кофе в зёрнах арабика")
+        assertTrue(!disabled)
+        assertEquals(
+            listOf(PilotEventType.PUSH_SENT, PilotEventType.PUSH_SUBSCRIBED, PilotEventType.PUSH_UNSUBSCRIBED),
             events.events.value.map { it.type },
         )
     }

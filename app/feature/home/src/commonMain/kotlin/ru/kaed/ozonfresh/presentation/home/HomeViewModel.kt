@@ -6,9 +6,11 @@ import kotlinx.coroutines.flow.onEach
 import ru.kaed.ozonfresh.domain.model.formatLong
 import ru.kaed.ozonfresh.domain.usecase.replenishment.AddFromFeedUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.DismissReplenishmentUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.ObservePushSubscriptionsUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.ObserveReplenishmentFeedUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.RegisterFeedImpressionUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.StillHaveUseCase
+import ru.kaed.ozonfresh.domain.usecase.replenishment.TogglePushSubscriptionUseCase
 import ru.kaed.ozonfresh.domain.usecase.replenishment.UndoStillHaveUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.AddToCartUseCase
 import ru.kaed.ozonfresh.domain.usecase.shop.ChangeCartQuantityUseCase
@@ -25,11 +27,13 @@ class HomeViewModel(
     today: ObserveTodayUseCase,
     observeFeed: ObserveReplenishmentFeedUseCase,
     observeCart: ObserveCartUseCase,
+    observePushSubscriptions: ObservePushSubscriptionsUseCase,
     private val registerImpression: RegisterFeedImpressionUseCase,
     private val addFromFeed: AddFromFeedUseCase,
     private val stillHave: StillHaveUseCase,
     private val undoStillHave: UndoStillHaveUseCase,
     private val dismissReplenishment: DismissReplenishmentUseCase,
+    private val togglePushSubscription: TogglePushSubscriptionUseCase,
     private val addToCart: AddToCartUseCase,
     private val changeQuantity: ChangeCartQuantityUseCase,
 ) : MviViewModel<State, Intent, Effect>(
@@ -40,6 +44,7 @@ class HomeViewModel(
         products = (catalog.weeklyHits + catalog.products).distinctBy { it.id },
         weeklySale = catalog.products.filter { it.oldPrice != null },
         novelties = catalog.products.filter { it.isNew },
+        pushSubscribedIds = observePushSubscriptions().value,
     ),
 ) {
 
@@ -57,6 +62,9 @@ class HomeViewModel(
         observeFeed().onEach { setState { copy(feed = it) } }.launchIn(viewModelScope)
         observeCart().onEach { cart ->
             setState { copy(inCart = cart.items.associate { it.product.id to it.quantity }, cartTotal = cart.itemsTotal) }
+        }.launchIn(viewModelScope)
+        observePushSubscriptions().onEach { ids ->
+            setState { copy(pushSubscribedIds = ids) }
         }.launchIn(viewModelScope)
     }
 
@@ -91,6 +99,33 @@ class HomeViewModel(
                         previousFeedback = previous,
                     ),
                 )
+            }
+
+            is Intent.TogglePush -> {
+                val enabled = togglePushSubscription(intent.productId, intent.productName)
+                val message = if (enabled) {
+                    "Напомним push-уведомлением, когда «${intent.productName}» будет заканчиваться"
+                } else {
+                    "Уведомления по «${intent.productName}» выключены"
+                }
+                sendEffect(
+                    Effect.ShowPushUndo(
+                        message = message,
+                        productId = intent.productId,
+                        productName = intent.productName,
+                        previousSubscribed = !enabled,
+                    ),
+                )
+            }
+
+            is Intent.SetPush -> {
+                togglePushSubscription.set(intent.productId, intent.productName, intent.subscribed)
+                val message = if (intent.subscribed) {
+                    "Вернули push-напоминание для «${intent.productName}»"
+                } else {
+                    "Уведомления по «${intent.productName}» выключены"
+                }
+                sendEffect(Effect.ShowMessage(message))
             }
 
             is Intent.Add -> addToCart(intent.productId)

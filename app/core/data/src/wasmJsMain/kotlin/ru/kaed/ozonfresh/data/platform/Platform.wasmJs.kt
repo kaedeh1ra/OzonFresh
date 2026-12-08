@@ -19,3 +19,5 @@ private fun jsCurrentMonth(): Int = js("new Date().getMonth() + 1")
 private fun jsCurrentDay(): Int = js("new Date().getDate()")
 
 actual fun currentSystemDay(): Day = Day.of(jsCurrentYear(), jsCurrentMonth(), jsCurrentDay())
+
+actual fun showPlatformPushNotification(title: String, body: String) = Unit

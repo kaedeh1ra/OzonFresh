@@ -1,12 +1,15 @@
 package ru.kaed.ozonfresh.domain.usecase.replenishment
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import ru.kaed.ozonfresh.domain.model.CartSource
 import ru.kaed.ozonfresh.domain.model.Day
 import ru.kaed.ozonfresh.domain.model.ExperimentGroup
 import ru.kaed.ozonfresh.domain.model.PilotEventType
+import ru.kaed.ozonfresh.domain.model.Product
 import ru.kaed.ozonfresh.domain.model.formatLong
+import ru.kaed.ozonfresh.domain.replenishment.DemoPushNotification
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentEngine
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentEpisodes
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentFeedback
@@ -16,7 +19,9 @@ import ru.kaed.ozonfresh.domain.repository.CartRepository
 import ru.kaed.ozonfresh.domain.repository.CatalogRepository
 import ru.kaed.ozonfresh.domain.repository.DemoSettingsRepository
 import ru.kaed.ozonfresh.domain.repository.PilotEventRepository
+import ru.kaed.ozonfresh.domain.repository.PlatformPushNotifier
 import ru.kaed.ozonfresh.domain.repository.PurchaseRepository
+import ru.kaed.ozonfresh.domain.repository.PushSubscriptionRepository
 import ru.kaed.ozonfresh.domain.repository.ReplenishmentFeedbackRepository
 import ru.kaed.ozonfresh.domain.repository.StockRepository
 
@@ -184,5 +189,127 @@ class DismissReplenishmentUseCase(
             item.product.name,
         )
         return previous
+    }
+}
+
+/** Наблюдает за множеством id товаров, на которые клиент включил push-напоминания. */
+class ObservePushSubscriptionsUseCase(
+    private val push: PushSubscriptionRepository,
+) {
+    operator fun invoke(): StateFlow<Set<String>> = push.subscribedProductIds
+}
+
+/** Включает или выключает push-напоминание по конкретному товару и фиксирует событие в логе. */
+class TogglePushSubscriptionUseCase(
+    private val push: PushSubscriptionRepository,
+    private val events: PilotEventRepository,
+    private val settings: DemoSettingsRepository,
+) {
+    operator fun invoke(productId: String, productName: String): Boolean {
+        val next = productId !in push.subscribedProductIds.value
+        set(productId, productName, next)
+        return next
+    }
+
+    fun set(productId: String, productName: String, subscribed: Boolean) {
+        push.setSubscribed(productId, subscribed)
+        events.log(
+            type = if (subscribed) PilotEventType.PUSH_SUBSCRIBED else PilotEventType.PUSH_UNSUBSCRIBED,
+            day = settings.today.value,
+            group = settings.group.value,
+            details = productName,
+        )
+    }
+}
+
+/** Наблюдает за активным in-app push-баннером и позволяет его закрыть. */
+class ObserveDemoPushUseCase(
+    private val push: PushSubscriptionRepository,
+) {
+    operator fun invoke(): StateFlow<DemoPushNotification?> = push.activeBanner
+    fun dismiss() = push.dismissBanner()
+}
+
+/** Показывает тестовый push (in-app баннер + системное уведомление на Android) с подписанными товарами. */
+class TriggerTestPushUseCase(
+    private val push: PushSubscriptionRepository,
+    private val catalog: CatalogRepository,
+    private val events: PilotEventRepository,
+    private val settings: DemoSettingsRepository,
+    private val platformNotifier: PlatformPushNotifier,
+) {
+    private var nextId = 1
+
+    operator fun invoke(): DemoPushNotification {
+        val subscribedIds = push.subscribedProductIds.value
+        val productsById = catalog.products.associateBy { it.id }
+        val subscribedProducts = subscribedIds.mapNotNull { productsById[it] }
+        val title = "Ozon Fresh · Пора пополнить"
+        val body = buildPushBody(subscribedProducts)
+        val notification = DemoPushNotification(
+            id = nextId++,
+            title = title,
+            body = body,
+            productIds = subscribedProducts.map { it.id },
+        )
+        push.showBanner(notification)
+        platformNotifier.show(title, body)
+        events.log(
+            type = PilotEventType.PUSH_SENT,
+            day = settings.today.value,
+            group = settings.group.value,
+            details = body,
+        )
+        return notification
+    }
+
+    private fun buildPushBody(products: List<Product>): String {
+        if (products.isEmpty()) {
+            return "Привычные продукты, похоже, скоро закончатся — успеем привезти к утру"
+        }
+        val names = products.mapIndexed { index, product ->
+            val short = shortPushName(product)
+            if (index == 0) short.replaceFirstChar { it.uppercaseChar() } else short
+        }
+        return when (names.size) {
+            1 -> "${names[0]}, похоже, скоро закончится — успеем привезти к утру"
+            2 -> "${names[0]} и ${names[1]}, похоже, скоро закончатся — успеем привезти к утру"
+            else -> {
+                val rest = names.size - 2
+                "${names[0]}, ${names[1]} и ещё $rest ${pluralProducts(rest)}, похоже, скоро закончатся — успеем привезти к утру"
+            }
+        }
+    }
+
+    private fun shortPushName(product: Product): String = when (product.id) {
+        "milk" -> "молоко"
+        "coffee" -> "кофе"
+        "bananas" -> "бананы"
+        "chicken" -> "куриное филе"
+        "bread" -> "хлеб"
+        "tissue" -> "туалетная бумага"
+        "eggs" -> "яйца"
+        "cheese" -> "сыр"
+        "water" -> "вода"
+        "mince" -> "фарш"
+        "yogurt" -> "йогурт"
+        "pasta" -> "спагетти"
+        "butter" -> "сливочное масло"
+        "apples" -> "яблоки"
+        "catfood" -> "корм для кошек"
+        "litter" -> "наполнитель"
+        "juice" -> "апельсиновый сок"
+        else -> product.name.lowercase()
+    }
+
+    private fun pluralProducts(count: Int): String {
+        val mod100 = count % 100
+        val mod10 = count % 10
+        return when {
+            mod100 in 11..14 -> "товаров"
+            mod10 == 1 -> "товар"
+            mod10 in 2..4 -> "товара"
+            else -> "товаров"
+        }
     }
 }

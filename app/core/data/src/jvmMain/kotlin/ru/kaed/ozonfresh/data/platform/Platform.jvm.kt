@@ -24,3 +24,5 @@ actual fun currentSystemDay(): Day {
     val now = LocalDate.now()
     return Day.of(now.year, now.monthValue, now.dayOfMonth)
 }
+
+actual fun showPlatformPushNotification(title: String, body: String) = Unit

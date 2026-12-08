@@ -100,3 +100,11 @@ data class ReplenishmentItem(
 
 /** Товар, который клиент покупал, но меньше [ReplenishmentRules.MIN_DELIVERED_PURCHASES] раз. */
 data class ShortHistory(val product: Product, val deliveredPurchases: Int)
+
+/** Тестовое push-уведомление для демонстрации сценария напоминания в прототипе. */
+data class DemoPushNotification(
+    val id: Int,
+    val title: String,
+    val body: String,
+    val productIds: List<String>,
+)

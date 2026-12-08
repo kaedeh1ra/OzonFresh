@@ -28,3 +28,5 @@ actual fun currentSystemDay(): Day {
     val components = NSCalendar.currentCalendar.components(units, fromDate = NSDate())
     return Day.of(components.year.toInt(), components.month.toInt(), components.day.toInt())
 }
+
+actual fun showPlatformPushNotification(title: String, body: String) = Unit

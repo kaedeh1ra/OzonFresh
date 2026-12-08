@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +38,8 @@ import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentItem
 import ru.kaed.ozonfresh.presentation.designsystem.components.Badge
 import ru.kaed.ozonfresh.presentation.designsystem.components.CarouselPriceStyle
 import ru.kaed.ozonfresh.presentation.designsystem.components.NameWithUnit
+import ru.kaed.ozonfresh.presentation.designsystem.components.NavIcon
+import ru.kaed.ozonfresh.presentation.designsystem.components.NavIconView
 import ru.kaed.ozonfresh.presentation.designsystem.components.ProductImage
 import ru.kaed.ozonfresh.presentation.designsystem.components.QuantityStepper
 import ru.kaed.ozonfresh.presentation.designsystem.components.ShopSection
@@ -53,12 +56,14 @@ internal fun ReplenishmentBlock(
     items: List<ReplenishmentItem>,
     today: Day,
     inCart: Map<String, Int>,
+    pushSubscribedIds: Set<String>,
     horizontalPadding: Dp,
     onOpen: (String) -> Unit,
     onOpenAll: () -> Unit,
     onAdd: (ReplenishmentItem) -> Unit,
     onQuantityChange: (String, Int) -> Unit,
     onStillHave: (ReplenishmentItem) -> Unit,
+    onTogglePush: (ReplenishmentItem) -> Unit,
 ) {
     ShopSection(contentPadding = 18.dp, bottomPadding = 16.dp) {
         Row(
@@ -104,10 +109,12 @@ internal fun ReplenishmentBlock(
                     item = item,
                     today = today,
                     quantity = inCart[item.product.id] ?: 0,
+                    pushEnabled = item.product.id in pushSubscribedIds,
                     onOpen = { onOpen(item.product.id) },
                     onAdd = { onAdd(item) },
                     onQuantityChange = { onQuantityChange(item.product.id, it) },
                     onStillHave = { onStillHave(item) },
+                    onTogglePush = { onTogglePush(item) },
                 )
             }
         }
@@ -119,10 +126,12 @@ private fun ReplenishmentCard(
     item: ReplenishmentItem,
     today: Day,
     quantity: Int,
+    pushEnabled: Boolean,
     onOpen: () -> Unit,
     onAdd: () -> Unit,
     onQuantityChange: (Int) -> Unit,
     onStillHave: () -> Unit,
+    onTogglePush: () -> Unit,
 ) {
     val product = item.product
     val overdue = item.daysUntilDue(today) <= 0
@@ -146,6 +155,11 @@ private fun ReplenishmentCard(
                     text = if (overdue) "Пора пополнить" else "Скоро закончится",
                     background = if (overdue) FreshColors.Pink else FreshColors.Teal,
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp),
+                )
+                PushBellChip(
+                    enabled = pushEnabled,
+                    onClick = onTogglePush,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
                 )
             }
             Text(
@@ -204,5 +218,45 @@ private fun ReplenishmentCard(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+private fun PushBellChip(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val bg = if (enabled) FreshColors.Teal else FreshColors.Surface.copy(alpha = 0.94f)
+    val contentColor = if (enabled) FreshColors.White else FreshColors.Muted
+    Row(
+        modifier = modifier
+            .shadow(if (enabled) 4.dp else 2.dp, CircleShape)
+            .clip(CircleShape)
+            .background(bg)
+            .then(
+                if (enabled) Modifier else Modifier.border(BorderStroke(1.dp, FreshColors.Line), CircleShape),
+            )
+            .clickable(
+                role = Role.Switch,
+                onClickLabel = if (enabled) "Выключить push-напоминание" else "Включить push-напоминание",
+                onClick = onClick,
+            )
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        NavIconView(
+            icon = if (enabled) NavIcon.BellFilled else NavIcon.Bell,
+            color = contentColor,
+            size = 14.dp,
+        )
+        Text(
+            text = "Push",
+            color = contentColor,
+            style = MaterialTheme.typography.labelMedium.copy(fontSize = 11.sp),
+            fontWeight = if (enabled) FontWeight.Bold else FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }

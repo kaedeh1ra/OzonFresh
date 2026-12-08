@@ -13,6 +13,7 @@ import ru.kaed.ozonfresh.domain.repository.CatalogRepository
 import ru.kaed.ozonfresh.domain.repository.DemoSettingsRepository
 import ru.kaed.ozonfresh.domain.repository.PilotEventRepository
 import ru.kaed.ozonfresh.domain.repository.PurchaseRepository
+import ru.kaed.ozonfresh.domain.repository.PushSubscriptionRepository
 import ru.kaed.ozonfresh.domain.repository.ReplenishmentFeedbackRepository
 import ru.kaed.ozonfresh.domain.repository.StockRepository
 
@@ -37,6 +38,7 @@ class DemoControlsUseCase(
     private val purchases: PurchaseRepository,
     private val feedback: ReplenishmentFeedbackRepository,
     private val cart: CartRepository,
+    private val pushSubscriptions: PushSubscriptionRepository,
 ) {
     private var customCounter = 1
 
@@ -44,6 +46,7 @@ class DemoControlsUseCase(
     val group: StateFlow<ExperimentGroup> get() = settings.group
     val stock: StateFlow<List<Stock>> get() = stockRepository.stock
     val events: StateFlow<List<PilotEvent>> get() = eventLog.events
+    val pushSubscribedIds: StateFlow<Set<String>> get() = pushSubscriptions.subscribedProductIds
 
     fun shiftDay(days: Int) = settings.setToday(settings.today.value + days)
     fun setGroup(group: ExperimentGroup) = settings.setGroup(group)
@@ -96,6 +99,7 @@ class DemoControlsUseCase(
         stockRepository.reset()
         feedback.reset()
         cart.clear()
+        pushSubscriptions.clearSubscriptions()
         eventLog.reset()
     }
 
@@ -107,6 +111,7 @@ class DemoControlsUseCase(
         stockRepository.reset()
         feedback.reset()
         cart.clear()
+        pushSubscriptions.reset()
         eventLog.reset()
     }
 
