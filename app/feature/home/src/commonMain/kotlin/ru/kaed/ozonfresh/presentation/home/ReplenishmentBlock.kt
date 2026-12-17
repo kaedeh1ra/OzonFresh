@@ -193,10 +193,18 @@ private fun ReplenishmentCard(
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.padding(top = 8.dp).fillMaxWidth().height(36.dp),
             ) {
-                Text("Добавить", style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp))
+                Text(
+                    "Добавить",
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.5.sp)
+                )
             }
         } else {
-            QuantityStepper(quantity, onQuantityChange, Modifier.padding(top = 8.dp).fillMaxWidth(), height = 36.dp)
+            QuantityStepper(
+                quantity,
+                onQuantityChange,
+                Modifier.padding(top = 8.dp).fillMaxWidth(),
+                height = 36.dp
+            )
         }
 
         Box(
@@ -206,7 +214,11 @@ private fun ReplenishmentCard(
                 .height(32.dp)
                 .clip(CircleShape)
                 .background(FreshColors.Card)
-                .clickable(role = Role.Button, onClickLabel = "Ещё есть дома", onClick = onStillHave),
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = "Ещё есть дома",
+                    onClick = onStillHave
+                ),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -235,7 +247,10 @@ private fun PushBellChip(
             .clip(CircleShape)
             .background(bg)
             .then(
-                if (enabled) Modifier else Modifier.border(BorderStroke(1.dp, FreshColors.Line), CircleShape),
+                if (enabled) Modifier else Modifier.border(
+                    BorderStroke(1.dp, FreshColors.Line),
+                    CircleShape
+                ),
             )
             .clickable(
                 role = Role.Switch,

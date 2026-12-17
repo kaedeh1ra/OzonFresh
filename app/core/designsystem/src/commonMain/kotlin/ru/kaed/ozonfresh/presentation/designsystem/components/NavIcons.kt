@@ -23,7 +23,13 @@ import ru.kaed.ozonfresh.presentation.designsystem.theme.FreshColors
 enum class NavIcon { Home, Products, Catalog, Ready, Cart, Profile, List, Search, Back, ChevronDown, Close, Heart, Star, Comment, Bell, BellFilled }
 
 @Composable
-fun NavIconView(icon: NavIcon, color: Color, modifier: Modifier = Modifier, size: Dp = 24.dp, cutout: Color = FreshColors.Surface) {
+fun NavIconView(
+    icon: NavIcon,
+    color: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    cutout: Color = FreshColors.Surface
+) {
     Canvas(modifier.size(size)) {
         val w = size.toPx()
         val stroke = Stroke(width = w * 0.09f, cap = StrokeCap.Round, join = StrokeJoin.Round)
@@ -36,8 +42,19 @@ fun NavIconView(icon: NavIcon, color: Color, modifier: Modifier = Modifier, size
             NavIcon.Profile -> person(w, color)
             NavIcon.List -> list(w, color, stroke)
             NavIcon.Search -> {
-                drawCircle(color, radius = w * 0.26f, center = Offset(w * 0.44f, w * 0.44f), style = Stroke(w * 0.12f))
-                drawLine(color, Offset(w * 0.64f, w * 0.64f), Offset(w * 0.84f, w * 0.84f), w * 0.13f, StrokeCap.Round)
+                drawCircle(
+                    color,
+                    radius = w * 0.26f,
+                    center = Offset(w * 0.44f, w * 0.44f),
+                    style = Stroke(w * 0.12f)
+                )
+                drawLine(
+                    color,
+                    Offset(w * 0.64f, w * 0.64f),
+                    Offset(w * 0.84f, w * 0.84f),
+                    w * 0.13f,
+                    StrokeCap.Round
+                )
             }
 
             NavIcon.Back -> {
@@ -50,8 +67,20 @@ fun NavIconView(icon: NavIcon, color: Color, modifier: Modifier = Modifier, size
             }
 
             NavIcon.Close -> {
-                drawLine(color, Offset(w * 0.22f, w * 0.22f), Offset(w * 0.78f, w * 0.78f), stroke.width, StrokeCap.Round)
-                drawLine(color, Offset(w * 0.78f, w * 0.22f), Offset(w * 0.22f, w * 0.78f), stroke.width, StrokeCap.Round)
+                drawLine(
+                    color,
+                    Offset(w * 0.22f, w * 0.22f),
+                    Offset(w * 0.78f, w * 0.78f),
+                    stroke.width,
+                    StrokeCap.Round
+                )
+                drawLine(
+                    color,
+                    Offset(w * 0.78f, w * 0.22f),
+                    Offset(w * 0.22f, w * 0.78f),
+                    stroke.width,
+                    StrokeCap.Round
+                )
             }
 
             NavIcon.ChevronDown -> {
@@ -77,7 +106,11 @@ fun NavIconView(icon: NavIcon, color: Color, modifier: Modifier = Modifier, size
             }
 
             NavIcon.Comment -> {
-                drawOval(color, topLeft = Offset(w * 0.04f, w * 0.1f), size = Size(w * 0.92f, w * 0.76f))
+                drawOval(
+                    color,
+                    topLeft = Offset(w * 0.04f, w * 0.1f),
+                    size = Size(w * 0.92f, w * 0.76f)
+                )
                 val tail = Path().apply {
                     moveTo(w * 0.16f, w * 0.66f)
                     lineTo(w * 0.06f, w * 0.96f)
@@ -189,7 +222,13 @@ private fun DrawScope.basket(w: Float, color: Color, cutout: Color) {
     drawPath(body, color)
     // Прорези в корзине — цветом фона под иконкой.
     listOf(0.38f, 0.62f).forEach { x ->
-        drawLine(cutout, Offset(w * x, w * 0.52f), Offset(w * x, w * 0.76f), w * 0.08f, StrokeCap.Round)
+        drawLine(
+            cutout,
+            Offset(w * x, w * 0.52f),
+            Offset(w * x, w * 0.76f),
+            w * 0.08f,
+            StrokeCap.Round
+        )
     }
 }
 
@@ -213,7 +252,13 @@ private fun DrawScope.list(w: Float, color: Color, stroke: Stroke) {
     )
     listOf(0.38f, 0.52f, 0.66f).forEachIndexed { i, y ->
         val end = if (i == 2) 0.54f else 0.68f
-        drawLine(color, Offset(w * 0.32f, w * y), Offset(w * end, w * y), stroke.width, StrokeCap.Round)
+        drawLine(
+            color,
+            Offset(w * 0.32f, w * y),
+            Offset(w * end, w * y),
+            stroke.width,
+            StrokeCap.Round
+        )
     }
 }
 
@@ -236,7 +281,13 @@ private fun DrawScope.bell(w: Float, color: Color, filled: Boolean) {
         drawPath(body, color, style = stroke)
     }
     // Верхнее ушко и язычок колокольчика.
-    drawLine(color, Offset(w * 0.5f, w * 0.08f), Offset(w * 0.5f, w * 0.15f), w * 0.09f, StrokeCap.Round)
+    drawLine(
+        color,
+        Offset(w * 0.5f, w * 0.08f),
+        Offset(w * 0.5f, w * 0.15f),
+        w * 0.09f,
+        StrokeCap.Round
+    )
     val clapper = Path().apply {
         moveTo(w * 0.40f, w * 0.78f)
         quadraticTo(w * 0.5f, w * 0.92f, w * 0.60f, w * 0.78f)

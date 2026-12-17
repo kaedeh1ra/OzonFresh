@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -77,14 +76,19 @@ fun ShopHeader(address: String, onOpenDemo: (() -> Unit)? = null, modifier: Modi
             .background(FreshColors.Dark)
             .then(
                 if (onOpenDemo != null) {
-                    Modifier.combinedClickable(onClick = {}, onLongClick = onOpenDemo, onLongClickLabel = "Демо-панель")
+                    Modifier.combinedClickable(
+                        onClick = {},
+                        onLongClick = onOpenDemo,
+                        onLongClickLabel = "Демо-панель"
+                    )
                 } else {
                     Modifier
                 },
             ),
     ) {
         AppMark(Modifier.offset(x = 16.dp, y = 12.dp))
-        val textStart = Modifier.padding(start = 56.dp, end = if (onOpenDemo != null) 64.dp else 16.dp)
+        val textStart =
+            Modifier.padding(start = 56.dp, end = if (onOpenDemo != null) 64.dp else 16.dp)
         Text(
             // Как в приложении: точка серая и с одинарными пробелами.
             buildAnnotatedString {
@@ -93,24 +97,39 @@ fun ShopHeader(address: String, onOpenDemo: (() -> Unit)? = null, modifier: Modi
                 append(" $DELIVERY_ETA")
             },
             color = FreshColors.White,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.5.sp, lineHeight = 16.sp),
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 14.5.sp,
+                lineHeight = 16.sp
+            ),
             maxLines = 1,
             modifier = textStart.paddingFromBaseline(top = 25.dp),
         )
-        Row(textStart.paddingFromBaseline(top = 41.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            textStart.paddingFromBaseline(top = 41.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
                 address,
                 color = FreshColors.NavInactive,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.5.sp, lineHeight = 16.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 14.5.sp,
+                    lineHeight = 16.sp
+                ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )
-            NavIconView(NavIcon.ChevronDown, FreshColors.NavInactive, Modifier.padding(start = 3.dp), size = 14.dp)
+            NavIconView(
+                NavIcon.ChevronDown,
+                FreshColors.NavInactive,
+                Modifier.padding(start = 3.dp),
+                size = 14.dp
+            )
         }
         if (onOpenDemo != null) {
             Box(
-                Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 26.dp).size(32.dp).clip(CircleShape)
+                Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 26.dp).size(32.dp)
+                    .clip(CircleShape)
                     .background(FreshColors.DarkButton)
                     .clickable(onClickLabel = "Демо-панель", onClick = onOpenDemo),
                 contentAlignment = Alignment.Center,
@@ -146,7 +165,12 @@ fun Modifier.sectionPart(top: Boolean, bottom: Boolean, onDark: Boolean = false)
     )
     // Под скруглёнными углами первой секции видна шапка, под остальными — серый фон.
     val behind = if (onDark && top) {
-        Brush.verticalGradient(0f to FreshColors.Dark, 0.5f to FreshColors.Dark, 0.5f to FreshColors.Canvas, 1f to FreshColors.Canvas)
+        Brush.verticalGradient(
+            0f to FreshColors.Dark,
+            0.5f to FreshColors.Dark,
+            0.5f to FreshColors.Canvas,
+            1f to FreshColors.Canvas
+        )
     } else {
         SolidColor(FreshColors.Canvas)
     }
@@ -168,7 +192,8 @@ fun ShopSection(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
-        modifier.sectionPart(top = true, bottom = true, onDark = onDark).padding(top = contentPadding, bottom = bottomPadding),
+        modifier.sectionPart(top = true, bottom = true, onDark = onDark)
+            .padding(top = contentPadding, bottom = bottomPadding),
         content = content,
     )
 }
@@ -181,7 +206,8 @@ fun ShopSection(
 fun SheetScreen(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(Modifier.fillMaxSize().padding(top = 8.dp)) {
         Column(
-            modifier.fillMaxSize().clip(RoundedCornerShape(topStart = SECTION_RADIUS, topEnd = SECTION_RADIUS))
+            modifier.fillMaxSize()
+                .clip(RoundedCornerShape(topStart = SECTION_RADIUS, topEnd = SECTION_RADIUS))
                 .background(FreshColors.Surface)
                 .navigationBarsPadding()
                 .imePadding(),
@@ -216,12 +242,23 @@ fun SearchBar(
         horizontalArrangement = if (field) Arrangement.Start else Arrangement.Center,
     ) {
         NavIconView(NavIcon.Search, FreshColors.Muted, size = 19.dp)
-        val textStyle = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 20.sp, color = FreshColors.Ink)
+        val textStyle = MaterialTheme.typography.bodyLarge.copy(
+            fontSize = 16.sp,
+            lineHeight = 20.sp,
+            color = FreshColors.Ink
+        )
         if (onValueChange == null) {
-            Text(placeholder, style = textStyle.copy(color = FreshColors.Muted), modifier = Modifier.padding(start = 6.dp))
+            Text(
+                placeholder,
+                style = textStyle.copy(color = FreshColors.Muted),
+                modifier = Modifier.padding(start = 6.dp)
+            )
         } else {
             Box(Modifier.padding(start = 6.dp).weight(1f)) {
-                if (value.isEmpty()) Text(placeholder, style = textStyle.copy(color = FreshColors.Muted))
+                if (value.isEmpty()) Text(
+                    placeholder,
+                    style = textStyle.copy(color = FreshColors.Muted)
+                )
                 BasicTextField(
                     value = value,
                     onValueChange = onValueChange,
@@ -241,22 +278,38 @@ val STORY_ROW_START = 8.dp
 
 /** «История» в ряду под поиском: картинка 47 dp на светлой подложке и подпись в две строки. */
 @Composable
-fun PromoStory(emoji: String, title: String, onClick: () -> Unit, modifier: Modifier = Modifier, image: DrawableResource? = null) {
+fun PromoStory(
+    emoji: String,
+    title: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    image: DrawableResource? = null
+) {
     Column(
         modifier.width(STORY_WIDTH).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(47.dp).clip(RoundedCornerShape(12.dp)).background(FreshColors.Card), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(47.dp).clip(RoundedCornerShape(12.dp)).background(FreshColors.Card),
+            contentAlignment = Alignment.Center
+        ) {
             // Объёмная картинка, как иконки историй в приложении; без неё — эмодзи.
             if (image != null) {
-                Image(painterResource(image), contentDescription = null, modifier = Modifier.size(42.dp))
+                Image(
+                    painterResource(image),
+                    contentDescription = null,
+                    modifier = Modifier.size(42.dp)
+                )
             } else {
                 Text(emoji, fontSize = 34.sp)
             }
         }
         Text(
             title,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.5.sp, lineHeight = 15.4.sp),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 12.5.sp,
+                lineHeight = 15.4.sp
+            ),
             textAlign = TextAlign.Center,
             maxLines = 2,
             minLines = 2,
@@ -281,7 +334,8 @@ fun CategoryTile(
     photo: DrawableResource? = null,
 ) {
     Box(
-        modifier.clip(RoundedCornerShape(18.dp)).background(FreshColors.Card).clickable(onClick = onClick),
+        modifier.clip(RoundedCornerShape(18.dp)).background(FreshColors.Card)
+            .clickable(onClick = onClick),
     ) {
         if (photo != null) {
             // Предмет без фона крупно в правом нижнем углу и чуть заходит за край плитки, как в приложении.
@@ -292,43 +346,71 @@ fun CategoryTile(
                     contentDescription = null,
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomEnd,
-                    modifier = Modifier.align(Alignment.BottomEnd).offset(x = side * 0.06f, y = side * 0.05f).size(side),
+                    modifier = Modifier.align(Alignment.BottomEnd)
+                        .offset(x = side * 0.06f, y = side * 0.05f).size(side),
                 )
             }
         }
         Text(
             title,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp, lineHeight = 13.8.sp),
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 13.sp,
+                lineHeight = 13.8.sp
+            ),
             fontWeight = FontWeight.Medium,
             modifier = Modifier.padding(start = 8.dp, end = 6.dp).paddingFromBaseline(top = 18.dp),
         )
         if (photo == null) {
-            Text(emoji, fontSize = emojiSize.sp, modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp))
+            Text(
+                emoji,
+                fontSize = emojiSize.sp,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 4.dp, bottom = 2.dp)
+            )
         }
     }
 }
 
 /** Градиентный баннер акции 54,5 dp: заголовок, подпись и белая плашка с цифрой. */
 @Composable
-fun PromoBanner(title: String, subtitle: String, badge: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun PromoBanner(
+    title: String,
+    subtitle: String,
+    badge: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(
         modifier
             .fillMaxWidth()
             .height(54.5.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.horizontalGradient(listOf(Color(0xFFFE9A5E), Color(0xFFFF6FA8), Color(0xFFFD6BBC))))
+            .background(
+                Brush.horizontalGradient(
+                    listOf(
+                        Color(0xFFFE9A5E),
+                        Color(0xFFFF6FA8),
+                        Color(0xFFFD6BBC)
+                    )
+                )
+            )
             .clickable(onClick = onClick),
     ) {
         Text(
             title,
             color = FreshColors.White,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.25.sp, lineHeight = 17.sp),
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 14.25.sp,
+                lineHeight = 17.sp
+            ),
             modifier = Modifier.padding(start = 12.dp).paddingFromBaseline(top = 19.5.dp),
         )
         Text(
             subtitle,
             color = FreshColors.White,
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.6.sp, lineHeight = 15.sp),
+            style = MaterialTheme.typography.bodyMedium.copy(
+                fontSize = 12.6.sp,
+                lineHeight = 15.sp
+            ),
             modifier = Modifier.padding(start = 12.dp).paddingFromBaseline(top = 40.5.dp),
         )
         Text(
@@ -358,23 +440,31 @@ fun CouponCard(
 ) {
     val dark = FreshColors.palette === DarkPalette
     Row(
-        modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(20.dp)).background(FreshColors.Card),
+        modifier.fillMaxWidth().height(92.dp).clip(RoundedCornerShape(20.dp))
+            .background(FreshColors.Card),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             emoji,
             fontSize = 32.sp,
-            modifier = Modifier.align(Alignment.Top).padding(start = 7.dp, top = 11.dp).width(45.dp),
+            modifier = Modifier.align(Alignment.Top).padding(start = 7.dp, top = 11.dp)
+                .width(45.dp),
         )
         Column(Modifier.weight(1f).padding(start = 7.dp, end = 8.dp)) {
             Text(
                 title,
-                style = MaterialTheme.typography.headlineSmall.copy(fontSize = 16.sp, lineHeight = 19.sp),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 16.sp,
+                    lineHeight = 19.sp
+                ),
                 maxLines = 1,
             )
             Text(
                 description,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.5.sp, lineHeight = 15.sp),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 12.5.sp,
+                    lineHeight = 15.sp
+                ),
                 color = FreshColors.Muted,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -382,17 +472,25 @@ fun CouponCard(
             Text(
                 chip,
                 color = if (dark) Color(0xFFB4ADFF) else Color(0xFF5B4FE0),
-                style = MaterialTheme.typography.labelMedium.copy(fontSize = 10.sp, lineHeight = 12.sp),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontSize = 10.sp,
+                    lineHeight = 12.sp
+                ),
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 5.dp).clip(RoundedCornerShape(6.dp))
-                    .background(if (dark) Color(0xFF34336B) else Color(0xFFE8EAF9)).padding(horizontal = 6.dp, vertical = 1.5.dp),
+                    .background(if (dark) Color(0xFF34336B) else Color(0xFFE8EAF9))
+                    .padding(horizontal = 6.dp, vertical = 1.5.dp),
             )
         }
         // Пунктир между частями купона.
         Canvas(Modifier.width(2.dp).height(76.dp)) {
             var y = 0f
             while (y < size.height) {
-                drawCircle(FreshColors.Surface, radius = size.width, center = Offset(size.width / 2, y))
+                drawCircle(
+                    FreshColors.Surface,
+                    radius = size.width,
+                    center = Offset(size.width / 2, y)
+                )
                 y += size.width * 5
             }
         }
@@ -403,12 +501,21 @@ fun CouponCard(
             Text(
                 remaining,
                 color = FreshColors.TealText,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = 15.sp, fontWeight = FontWeight.Normal),
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Normal
+                ),
                 textAlign = TextAlign.Center,
                 maxLines = 1,
             )
-            Box(Modifier.padding(top = 9.dp).width(48.dp).height(4.dp).clip(CircleShape).background(FreshColors.Line)) {
-                Box(Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(4.dp).clip(CircleShape).background(FreshColors.Teal))
+            Box(
+                Modifier.padding(top = 9.dp).width(48.dp).height(4.dp).clip(CircleShape)
+                    .background(FreshColors.Line)
+            ) {
+                Box(
+                    Modifier.fillMaxWidth(progress.coerceIn(0f, 1f)).height(4.dp).clip(CircleShape)
+                        .background(FreshColors.Teal)
+                )
             }
         }
     }

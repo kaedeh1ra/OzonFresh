@@ -86,7 +86,8 @@ class ReplenishmentEngine {
         purchases: List<Purchase>,
         stock: List<Stock>,
         feedback: Map<String, ReplenishmentFeedback> = emptyMap(),
-    ): List<ReplenishmentItem> = evaluate(today, products, purchases, stock, feedback).filter { it.isShown }
+    ): List<ReplenishmentItem> =
+        evaluate(today, products, purchases, stock, feedback).filter { it.isShown }
 
     /**
      * «Ещё есть»: срок удлиняется на половину рассчитанного интервала, товар скрывается до начала

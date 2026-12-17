@@ -43,7 +43,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.kaed.ozonfresh.domain.model.Day
-import ru.kaed.ozonfresh.domain.model.formatLong
 import ru.kaed.ozonfresh.domain.model.rub
 import ru.kaed.ozonfresh.domain.replenishment.ReplenishmentItem
 import ru.kaed.ozonfresh.navigation.AppNavigator
@@ -152,7 +151,12 @@ fun AllReplenishmentScreen(
         }
         LazyColumn(
             Modifier.align(Alignment.CenterHorizontally).widthIn(max = READABLE_WIDTH),
-            contentPadding = PaddingValues(start = padding, end = padding, top = 4.dp, bottom = 32.dp),
+            contentPadding = PaddingValues(
+                start = padding,
+                end = padding,
+                top = 4.dp,
+                bottom = 32.dp
+            ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "subtitle") {
@@ -172,7 +176,14 @@ fun AllReplenishmentScreen(
                     onOpen = { onOpenProduct(item.product.id) },
                     onAdd = { onIntent(Intent.AddFromFeed(item)) },
                     onQuantityChange = { onIntent(Intent.ChangeQuantity(item.product.id, it)) },
-                    onTogglePush = { onIntent(Intent.TogglePush(item.product.id, item.product.name)) },
+                    onTogglePush = {
+                        onIntent(
+                            Intent.TogglePush(
+                                item.product.id,
+                                item.product.name
+                            )
+                        )
+                    },
                     onStillHave = { onIntent(Intent.StillHave(item)) },
                     onDismiss = { onIntent(Intent.Dismiss(item)) },
                 )
@@ -307,7 +318,11 @@ private fun AllReplenishmentRow(
                     .height(36.dp)
                     .clip(CircleShape)
                     .background(FreshColors.Card)
-                    .clickable(role = Role.Button, onClickLabel = "Ещё есть", onClick = onStillHave),
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = "Ещё есть",
+                        onClick = onStillHave
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -324,7 +339,11 @@ private fun AllReplenishmentRow(
                     .height(36.dp)
                     .clip(CircleShape)
                     .background(FreshColors.PinkSoft)
-                    .clickable(role = Role.Button, onClickLabel = "Больше не предлагать", onClick = onDismiss),
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = "Больше не предлагать",
+                        onClick = onDismiss
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

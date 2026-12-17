@@ -6,7 +6,7 @@
 | Плагин                 | Где применяется                                              | Что делает                                                                                                                |
 |------------------------|--------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
 | `kmp.settings`         | `settings.gradle.kts`                                        | Подключает каждую папку `app/feature/<имя>` со своим `build.gradle.kts` как модуль `:app:feature:<имя>`                   |
-| `kmp.library`          | `core/domain`, `core/data`, `core/testing`                   | Таргеты Android, iOS, JVM (desktop) и Wasm, namespace из пути модуля, тесты `testAndroidHostTest` и `jvmTest`|
+| `kmp.library`          | `core/domain`, `core/data`, `core/testing`                   | Таргеты Android, iOS, JVM (desktop) и Wasm, namespace из пути модуля, тесты `testAndroidHostTest` и `jvmTest`             |
 | `kmp.compose`          | `core/designsystem`, `core/mvi`, `core/navigation`, `shared` | То же плюс Compose Multiplatform и lifecycle                                                                              |
 | `kmp.feature`          | `app/feature/*`                                              | Compose-модуль с зависимостями на core-модули, навигацию и Koin; в тестах — фейки из `core/testing`                       |
 | `kmp.feature.registry` | `shared`                                                     | Зависимость на каждую фичу и задача `generateFeatureRegistry`: генерирует `featureModules` — список Koin-модулей всех фич |
@@ -15,7 +15,8 @@
 ## Константы сборки
 
 Базовый пакет, версия JVM, Android SDK и пути постоянных модулей лежат в
-[`Constants.kt`](./settings/src/main/kotlin/ru/kaed/ozonfresh/buildlogic/Constants.kt). Их используют
+[`Constants.kt`](./settings/src/main/kotlin/ru/kaed/ozonfresh/buildlogic/Constants.kt). Их
+используют
 convention-плагины и обычные скрипты; в любом `build.gradle.kts` они подключаются через
 `import ru.kaed.ozonfresh.buildlogic.Constants`.
 

@@ -32,7 +32,8 @@ class DemoViewModel(
         controls.stock.onEach { list -> setState { copy(stock = list.associate { it.productId to it.quantity }) } }
             .launchIn(viewModelScope)
         controls.events.onEach { setState { copy(events = it) } }.launchIn(viewModelScope)
-        controls.pushSubscribedIds.onEach { setState { copy(pushSubscribedIds = it) } }.launchIn(viewModelScope)
+        controls.pushSubscribedIds.onEach { setState { copy(pushSubscribedIds = it) } }
+            .launchIn(viewModelScope)
         observeDiagnostics().onEach { setState { copy(diagnostics = it) } }.launchIn(viewModelScope)
     }
 
@@ -40,7 +41,11 @@ class DemoViewModel(
         when (intent) {
             is Intent.ShiftDay -> controls.shiftDay(intent.days)
             is Intent.SetGroup -> controls.setGroup(intent.group)
-            is Intent.SetInStock -> controls.setStock(intent.productId, if (intent.inStock) RESTOCK_QUANTITY else 0)
+            is Intent.SetInStock -> controls.setStock(
+                intent.productId,
+                if (intent.inStock) RESTOCK_QUANTITY else 0
+            )
+
             is Intent.AddCustomProduct -> {
                 val created = controls.addCustomProduct(intent.input)
                 sendEffect(Effect.ShowMessage("Добавили «${created.name}»"))

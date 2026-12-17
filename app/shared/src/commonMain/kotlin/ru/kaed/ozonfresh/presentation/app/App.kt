@@ -40,7 +40,6 @@ import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -61,7 +60,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,7 +101,8 @@ private const val SHEET_MS = 320
 private const val BEHIND_ALPHA = 0.6f
 
 /** Шторка — любой экран, кроме самих вкладок. */
-private fun NavBackStackEntry.isSheet(tabSections: Set<String>): Boolean = destination.route !in tabSections
+private fun NavBackStackEntry.isSheet(tabSections: Set<String>): Boolean =
+    destination.route !in tabSections
 
 /**
  * Оболочка: верхняя панель, нижняя навигация и граф навигации. Разделы она не знает по именам —
@@ -154,11 +153,13 @@ fun App(
             ScreenFrame { screenRoute, content ->
                 val plugin = plugins.firstOrNull { screenRoute in it.routes }
                 val withBars = plugin?.entry is FeatureEntry.Tab && screenRoute == plugin.section &&
-                    screenRoute !in plugin.fullScreenRoutes && tabs.size > 1
+                        screenRoute !in plugin.fullScreenRoutes && tabs.size > 1
                 if (!withBars) {
                     content()
                 } else {
-                    val cartNow by remember(observeCart) { observeCart() }.collectAsState(CartSummary(emptyList()))
+                    val cartNow by remember(observeCart) { observeCart() }.collectAsState(
+                        CartSummary(emptyList())
+                    )
                     // Панель лежит поверх списка, как в приложении: в её скруглённых углах видно прокручиваемое содержимое.
                     val withDeliveryBar = screenRoute != Destinations.CART
                     BarsOverContent(
@@ -168,7 +169,9 @@ fun App(
                             Column {
                                 // Как в приложении: плашки доставки нет на экране самой корзины.
                                 if (withDeliveryBar) {
-                                    DeliveryBar(cartNow, onClick = { navigator.open(Destinations.CART) })
+                                    DeliveryBar(
+                                        cartNow,
+                                        onClick = { navigator.open(Destinations.CART) })
                                 }
                                 ShopNavigationBar(
                                     tabs = tabs,
@@ -257,7 +260,10 @@ fun App(
                                 // Кубическое ускорение: пока палец тянет, шторка сдвигается немного (как в системном
                                 // «назад»), основная часть пути — уже после отпускания.
                                 slideOutVertically(tween(SHEET_MS, easing = EaseInCubic)) { it } +
-                                    scaleOut(tween(SHEET_MS, easing = EaseOutCubic), targetScale = 0.9f)
+                                        scaleOut(
+                                            tween(SHEET_MS, easing = EaseOutCubic),
+                                            targetScale = 0.9f
+                                        )
                             } else {
                                 fadeOut()
                             }
@@ -310,7 +316,11 @@ private fun HeadsUpPushBanner(
             .clip(shape)
             .background(FreshColors.Surface)
             .border(BorderStroke(1.dp, FreshColors.Line), shape)
-            .clickable(role = Role.Button, onClickLabel = "Открыть «Пора пополнить»", onClick = onClick)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = "Открыть «Пора пополнить»",
+                onClick = onClick
+            )
             .padding(horizontal = 14.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Top,
@@ -349,7 +359,10 @@ private fun HeadsUpPushBanner(
             }
             Text(
                 text = notification.body,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 13.sp, lineHeight = 17.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 13.sp,
+                    lineHeight = 17.sp
+                ),
                 color = FreshColors.Ink,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -367,7 +380,11 @@ private fun HeadsUpPushBanner(
                 .size(28.dp)
                 .clip(CircleShape)
                 .background(FreshColors.Card)
-                .clickable(role = Role.Button, onClickLabel = "Закрыть уведомление", onClick = onDismiss),
+                .clickable(
+                    role = Role.Button,
+                    onClickLabel = "Закрыть уведомление",
+                    onClick = onDismiss
+                ),
             contentAlignment = Alignment.Center,
         ) {
             NavIconView(NavIcon.Close, FreshColors.Muted, size = 14.dp)
@@ -386,24 +403,37 @@ private fun ShopNavigationBar(
     cartCount: Int,
     onOpen: (String) -> Unit,
 ) {
-    Box(Modifier.fillMaxWidth().background(FreshColors.Surface).navigationBarsPadding(), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxWidth().background(FreshColors.Surface).navigationBarsPadding(),
+        contentAlignment = Alignment.Center
+    ) {
         Row(Modifier.widthIn(max = READABLE_WIDTH).fillMaxWidth().height(56.dp)) {
             tabs.forEach { (plugin, tab) ->
                 val selected = section == plugin.section
                 val color = if (selected) FreshColors.Ink else FreshColors.NavInactive
                 Column(
-                    Modifier.weight(1f).fillMaxHeight().selectable(selected, role = Role.Tab) { onOpen(plugin.section) }
+                    Modifier.weight(1f).fillMaxHeight()
+                        .selectable(selected, role = Role.Tab) { onOpen(plugin.section) }
                         .padding(top = 9.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     val badge = if (plugin.section == Destinations.CART) cartCount else 0
-                    BadgedBox(badge = { if (badge > 0) Badge(containerColor = FreshColors.Pink) { Text("$badge") } }) {
+                    BadgedBox(badge = {
+                        if (badge > 0) Badge(containerColor = FreshColors.Pink) {
+                            Text(
+                                "$badge"
+                            )
+                        }
+                    }) {
                         NavIconView(tab.icon, color, size = 23.dp)
                     }
                     Text(
                         tab.label,
                         color = color,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.75.sp, lineHeight = 15.sp),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontSize = 12.75.sp,
+                            lineHeight = 15.sp
+                        ),
                         modifier = Modifier.paddingFromBaseline(top = 14.5.dp),
                     )
                 }
@@ -420,7 +450,11 @@ private val BAR_RADIUS = 20.dp
  * скруглёнными углами, без неё — ровно над навигацией.
  */
 @Composable
-private fun BarsOverContent(overlap: Boolean, content: @Composable () -> Unit, bars: @Composable () -> Unit) {
+private fun BarsOverContent(
+    overlap: Boolean,
+    content: @Composable () -> Unit,
+    bars: @Composable () -> Unit
+) {
     Layout(
         content = {
             Box(Modifier.background(FreshColors.Canvas)) { content() }
@@ -432,7 +466,12 @@ private fun BarsOverContent(overlap: Boolean, content: @Composable () -> Unit, b
         val barsPlaceable = measurables[1].measure(loose)
         val under = if (overlap) BAR_RADIUS.roundToPx() else 0
         val contentHeight = (constraints.maxHeight - barsPlaceable.height + under).coerceAtLeast(0)
-        val contentPlaceable = measurables[0].measure(constraints.copy(minHeight = contentHeight, maxHeight = contentHeight))
+        val contentPlaceable = measurables[0].measure(
+            constraints.copy(
+                minHeight = contentHeight,
+                maxHeight = contentHeight
+            )
+        )
         layout(constraints.maxWidth, constraints.maxHeight) {
             contentPlaceable.place(0, 0)
             barsPlaceable.place(0, constraints.maxHeight - barsPlaceable.height)
@@ -449,7 +488,12 @@ private fun DeliveryBar(cart: CartSummary, onClick: () -> Unit) {
         cart.deliveryFee > 0 -> "Ещё ${(FREE_DELIVERY_FROM - cart.itemsTotal).rub()} до бесплатной" to "доставка ${DELIVERY_FEE.rub()}"
         else -> "Корзина ${cart.itemsTotal.rub()}" to "доставка 0 ₽"
     }
-    val progress by animateFloatAsState((cart.itemsTotal.toFloat() / FREE_DELIVERY_FROM).coerceIn(0f, 1f), tween(400))
+    val progress by animateFloatAsState(
+        (cart.itemsTotal.toFloat() / FREE_DELIVERY_FROM).coerceIn(
+            0f,
+            1f
+        ), tween(400)
+    )
     Column(
         Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(topStart = BAR_RADIUS, topEnd = BAR_RADIUS))
@@ -461,15 +505,34 @@ private fun DeliveryBar(cart: CartSummary, onClick: () -> Unit) {
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 20.sp)
+            val style =
+                MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 20.sp)
             Text(left, color = FreshColors.Muted, style = style, maxLines = 1)
             Text("  •  ", color = FreshColors.Line, style = style)
-            Text(right, color = FreshColors.Muted, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            NavIconView(NavIcon.ChevronDown, FreshColors.Muted, Modifier.padding(start = 4.dp), size = 14.dp)
+            Text(
+                right,
+                color = FreshColors.Muted,
+                style = style,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            NavIconView(
+                NavIcon.ChevronDown,
+                FreshColors.Muted,
+                Modifier.padding(start = 4.dp),
+                size = 14.dp
+            )
         }
         // Разделитель — он же полоска прогресса до бесплатной доставки.
-        Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(3.dp).clip(CircleShape).background(FreshColors.Line)) {
-            Box(Modifier.fillMaxWidth(progress).height(3.dp).clip(CircleShape).background(FreshColors.Progress))
+        Box(
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(3.dp).clip(CircleShape)
+                .background(FreshColors.Line)
+        ) {
+            Box(
+                Modifier.fillMaxWidth(progress).height(3.dp).clip(CircleShape)
+                    .background(FreshColors.Progress)
+            )
         }
     }
 }
@@ -516,7 +579,9 @@ private class ShellNavigator(private val navController: NavHostController) : App
     }
 
     override fun up() {
-        if (navController.previousBackStackEntry != null) navController.popBackStack() else open(Destinations.HOME)
+        if (navController.previousBackStackEntry != null) navController.popBackStack() else open(
+            Destinations.HOME
+        )
     }
 
     override fun openClean(section: String) {

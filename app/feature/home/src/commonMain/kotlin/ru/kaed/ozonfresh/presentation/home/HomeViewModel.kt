@@ -61,7 +61,12 @@ class HomeViewModel(
         today().onEach { setState { copy(today = it) } }.launchIn(viewModelScope)
         observeFeed().onEach { setState { copy(feed = it) } }.launchIn(viewModelScope)
         observeCart().onEach { cart ->
-            setState { copy(inCart = cart.items.associate { it.product.id to it.quantity }, cartTotal = cart.itemsTotal) }
+            setState {
+                copy(
+                    inCart = cart.items.associate { it.product.id to it.quantity },
+                    cartTotal = cart.itemsTotal
+                )
+            }
         }.launchIn(viewModelScope)
         observePushSubscriptions().onEach { ids ->
             setState { copy(pushSubscribedIds = ids) }

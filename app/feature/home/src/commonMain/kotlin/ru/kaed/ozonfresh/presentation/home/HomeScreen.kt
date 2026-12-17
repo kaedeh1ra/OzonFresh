@@ -1,6 +1,5 @@
 package ru.kaed.ozonfresh.presentation.home
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -39,7 +38,6 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.kaed.ozonfresh.domain.model.Product
 import ru.kaed.ozonfresh.domain.model.discountPercent
-import ru.kaed.ozonfresh.domain.model.formatLong
 import ru.kaed.ozonfresh.domain.model.rub
 import ru.kaed.ozonfresh.domain.usecase.shop.FREE_DELIVERY_FROM
 import ru.kaed.ozonfresh.navigation.AppNavigator
@@ -161,7 +159,10 @@ fun HomeScreen(
         stickyHeader(key = "header") {
             Column(Modifier.background(FreshColors.Dark)) {
                 ShopHeader(state.address, onOpenDemo = onOpenDemo)
-                Column(Modifier.sectionPart(top = true, bottom = false, onDark = true).padding(top = 8.dp, bottom = 8.dp)) {
+                Column(
+                    Modifier.sectionPart(top = true, bottom = false, onDark = true)
+                        .padding(top = 8.dp, bottom = 8.dp)
+                ) {
                     SearchBar(Modifier.padding(horizontal = 8.dp), onClick = onOpenSearch)
                 }
             }
@@ -247,11 +248,34 @@ fun HomeScreen(
         val products = state.products
         productGrid("grid-a", products.take(chunk), columns, state, onIntent, onOpenProduct)
         if (state.weeklySale.isNotEmpty()) {
-            item(key = "sale") { ProductCarousel("Скидки недели", state.weeklySale, state, onIntent, onOpenProduct) }
+            item(key = "sale") {
+                ProductCarousel(
+                    "Скидки недели",
+                    state.weeklySale,
+                    state,
+                    onIntent,
+                    onOpenProduct
+                )
+            }
         }
-        productGrid("grid-b", products.drop(chunk).take(chunk), columns, state, onIntent, onOpenProduct)
+        productGrid(
+            "grid-b",
+            products.drop(chunk).take(chunk),
+            columns,
+            state,
+            onIntent,
+            onOpenProduct
+        )
         if (state.novelties.isNotEmpty()) {
-            item(key = "new") { ProductCarousel("Новинки", state.novelties, state, onIntent, onOpenProduct) }
+            item(key = "new") {
+                ProductCarousel(
+                    "Новинки",
+                    state.novelties,
+                    state,
+                    onIntent,
+                    onOpenProduct
+                )
+            }
         }
         productGrid("grid-c", products.drop(chunk * 2), columns, state, onIntent, onOpenProduct)
     }
@@ -271,7 +295,11 @@ private fun LazyListScope.productGrid(
         Row(
             Modifier.sectionPart(top = index == 0, bottom = index == rows.lastIndex)
                 .padding(top = if (index == 0) 4.dp else 0.dp)
-                .padding(start = GRID_EDGE, end = GRID_EDGE, bottom = if (index == rows.lastIndex) 12.dp else 16.dp),
+                .padding(
+                    start = GRID_EDGE,
+                    end = GRID_EDGE,
+                    bottom = if (index == rows.lastIndex) 12.dp else 16.dp
+                ),
             horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
         ) {
             row.forEach { product ->
@@ -292,11 +320,20 @@ private fun ProductCarousel(
     onOpenProduct: (String) -> Unit,
 ) {
     ShopSection(contentPadding = 20.dp, bottomPadding = 12.dp) {
-        Row(Modifier.fillMaxWidth().padding(start = ScreenPadding, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = ScreenPadding, end = 16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             SectionTitle(title, Modifier.weight(1f))
             Box(
                 Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(FreshColors.Card)
-                    .clickable(onClickLabel = "Все товары подборки") { onIntent(Intent.NotInPrototype(title)) },
+                    .clickable(onClickLabel = "Все товары подборки") {
+                        onIntent(
+                            Intent.NotInPrototype(
+                                title
+                            )
+                        )
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 NavIconView(NavIcon.Back, FreshColors.Muted, Modifier.rotate(180f), size = 18.dp)
@@ -308,7 +345,14 @@ private fun ProductCarousel(
             modifier = Modifier.padding(top = 14.dp),
         ) {
             items(products, key = { it.id }) { product ->
-                ShopProductCard(product, state, onIntent, onOpenProduct, Modifier.width(CAROUSEL_CARD_WIDTH), carousel = true)
+                ShopProductCard(
+                    product,
+                    state,
+                    onIntent,
+                    onOpenProduct,
+                    Modifier.width(CAROUSEL_CARD_WIDTH),
+                    carousel = true
+                )
             }
         }
     }

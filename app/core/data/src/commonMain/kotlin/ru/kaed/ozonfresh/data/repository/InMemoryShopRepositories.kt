@@ -148,7 +148,8 @@ class InMemoryReplenishmentFeedbackRepository : ReplenishmentFeedbackRepository 
     private val _feedback = MutableStateFlow<Map<String, ReplenishmentFeedback>>(emptyMap())
     override val feedback: StateFlow<Map<String, ReplenishmentFeedback>> = _feedback.asStateFlow()
 
-    override fun put(feedback: ReplenishmentFeedback) = _feedback.update { it + (feedback.productId to feedback) }
+    override fun put(feedback: ReplenishmentFeedback) =
+        _feedback.update { it + (feedback.productId to feedback) }
 
     override fun remove(productId: String) = _feedback.update { it - productId }
 
@@ -170,7 +171,13 @@ class InMemoryPilotEventRepository : PilotEventRepository {
         return ++episodes
     }
 
-    override fun log(type: PilotEventType, day: Day, group: ExperimentGroup, details: String, episode: Int?) =
+    override fun log(
+        type: PilotEventType,
+        day: Day,
+        group: ExperimentGroup,
+        details: String,
+        episode: Int?
+    ) =
         _events.update { it + PilotEvent(it.size + 1, day, type, group, details, episode) }
 
     override fun reset() {
@@ -187,9 +194,10 @@ class InMemoryPushSubscriptionRepository : PushSubscriptionRepository {
     private val _activeBanner = MutableStateFlow<DemoPushNotification?>(null)
     override val activeBanner: StateFlow<DemoPushNotification?> = _activeBanner.asStateFlow()
 
-    override fun setSubscribed(productId: String, subscribed: Boolean) = _subscribedProductIds.update { current ->
-        if (subscribed) current + productId else current - productId
-    }
+    override fun setSubscribed(productId: String, subscribed: Boolean) =
+        _subscribedProductIds.update { current ->
+            if (subscribed) current + productId else current - productId
+        }
 
     override fun showBanner(notification: DemoPushNotification) {
         _activeBanner.value = notification

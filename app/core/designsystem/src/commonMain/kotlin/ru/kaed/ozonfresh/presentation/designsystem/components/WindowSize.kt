@@ -66,7 +66,11 @@ val productColumns: Int
 
 /** Блок по центру не шире [maxWidth]: на телефоне занимает всю ширину. */
 @Composable
-fun Centered(modifier: Modifier = Modifier, maxWidth: Dp = READABLE_WIDTH, content: @Composable BoxScope.() -> Unit) {
+fun Centered(
+    modifier: Modifier = Modifier,
+    maxWidth: Dp = READABLE_WIDTH,
+    content: @Composable BoxScope.() -> Unit
+) {
     Box(modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
         Box(Modifier.widthIn(max = maxWidth).fillMaxWidth(), content = content)
     }

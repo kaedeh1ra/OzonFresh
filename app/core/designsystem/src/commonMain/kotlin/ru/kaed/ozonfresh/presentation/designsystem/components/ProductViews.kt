@@ -114,12 +114,25 @@ fun QuantityStepper(
 }
 
 @Composable
-private fun StepperButton(symbol: String, label: String, size: Dp, color: Color, large: Boolean, onClick: () -> Unit) {
+private fun StepperButton(
+    symbol: String,
+    label: String,
+    size: Dp,
+    color: Color,
+    large: Boolean,
+    onClick: () -> Unit
+) {
     Box(
-        Modifier.size(size).clip(CircleShape).clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
+        Modifier.size(size).clip(CircleShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(symbol, color = color, fontSize = if (large) 24.sp else 19.sp, fontWeight = if (large) FontWeight.Normal else FontWeight.Bold)
+        Text(
+            symbol,
+            color = color,
+            fontSize = if (large) 24.sp else 19.sp,
+            fontWeight = if (large) FontWeight.Normal else FontWeight.Bold
+        )
     }
 }
 
@@ -128,26 +141,50 @@ private fun StepperButton(symbol: String, label: String, size: Dp, color: Color,
  * в «− 1 +», как в приложении; при нуле штук сворачивается обратно.
  */
 @Composable
-fun CartControl(quantity: Int, onAdd: () -> Unit, onChange: (Int) -> Unit, size: Dp, modifier: Modifier = Modifier) {
+fun CartControl(
+    quantity: Int,
+    onAdd: () -> Unit,
+    onChange: (Int) -> Unit,
+    size: Dp,
+    modifier: Modifier = Modifier
+) {
     BoxWithConstraints(modifier.fillMaxWidth(), contentAlignment = Alignment.BottomEnd) {
         val expanded = quantity > 0
-        val width by animateDpAsState(if (expanded) maxWidth else size, tween(CART_EXPAND_MS, easing = FastOutSlowInEasing))
+        val width by animateDpAsState(
+            if (expanded) maxWidth else size,
+            tween(CART_EXPAND_MS, easing = FastOutSlowInEasing)
+        )
         // Содержимое меняется, когда плашка почти раскрылась (или только начала сворачиваться).
-        val stepperAlpha by animateFloatAsState(if (expanded) 1f else 0f, tween(CART_EXPAND_MS / 2, delayMillis = if (expanded) CART_EXPAND_MS / 2 else 0))
+        val stepperAlpha by animateFloatAsState(
+            if (expanded) 1f else 0f,
+            tween(CART_EXPAND_MS / 2, delayMillis = if (expanded) CART_EXPAND_MS / 2 else 0)
+        )
         // Последнее ненулевое количество: пока плашка сворачивается, в ней не мелькает «0».
         var shown by remember { mutableIntStateOf(quantity.coerceAtLeast(1)) }
         if (quantity > 0) shown = quantity
         Box(
-            Modifier.width(width).height(size).shadow(6.dp, CircleShape).clip(CircleShape).background(FreshColors.White),
+            Modifier.width(width).height(size).shadow(6.dp, CircleShape).clip(CircleShape)
+                .background(FreshColors.White),
             contentAlignment = Alignment.Center,
         ) {
             if (stepperAlpha < 1f) {
                 Box(
-                    Modifier.align(Alignment.CenterEnd).size(size).graphicsLayer { alpha = 1f - stepperAlpha }
-                        .clickable(enabled = !expanded, role = Role.Button, onClickLabel = "В корзину", onClick = onAdd),
+                    Modifier.align(Alignment.CenterEnd).size(size)
+                        .graphicsLayer { alpha = 1f - stepperAlpha }
+                        .clickable(
+                            enabled = !expanded,
+                            role = Role.Button,
+                            onClickLabel = "В корзину",
+                            onClick = onAdd
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
-                    NavIconView(NavIcon.Cart, FreshColors.OnWhite, size = size * 0.5f, cutout = FreshColors.White)
+                    NavIconView(
+                        NavIcon.Cart,
+                        FreshColors.OnWhite,
+                        size = size * 0.5f,
+                        cutout = FreshColors.White
+                    )
                 }
             }
             if (stepperAlpha > 0f) {
@@ -156,9 +193,26 @@ fun CartControl(quantity: Int, onAdd: () -> Unit, onChange: (Int) -> Unit, size:
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    StepperButton("−", "Убрать одну штуку", size, FreshColors.OnWhite, true) { onChange(shown - 1) }
-                    Text("$shown", color = FreshColors.OnWhite, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp), maxLines = 1)
-                    StepperButton("+", "Добавить ещё одну", size, FreshColors.OnWhite, true) { onChange(shown + 1) }
+                    StepperButton(
+                        "−",
+                        "Убрать одну штуку",
+                        size,
+                        FreshColors.OnWhite,
+                        true
+                    ) { onChange(shown - 1) }
+                    Text(
+                        "$shown",
+                        color = FreshColors.OnWhite,
+                        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp),
+                        maxLines = 1
+                    )
+                    StepperButton(
+                        "+",
+                        "Добавить ещё одну",
+                        size,
+                        FreshColors.OnWhite,
+                        true
+                    ) { onChange(shown + 1) }
                 }
             }
         }
@@ -171,30 +225,48 @@ private const val CART_EXPAND_MS = 260
 @Composable
 fun BasketButton(onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 38.dp) {
     Box(
-        modifier.size(size).shadow(6.dp, CircleShape).clip(CircleShape).background(FreshColors.White)
+        modifier.size(size).shadow(6.dp, CircleShape).clip(CircleShape)
+            .background(FreshColors.White)
             .clickable(role = Role.Button, onClickLabel = "В корзину", onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        NavIconView(NavIcon.Cart, FreshColors.OnWhite, size = size * 0.5f, cutout = FreshColors.White)
+        NavIconView(
+            NavIcon.Cart,
+            FreshColors.OnWhite,
+            size = size * 0.5f,
+            cutout = FreshColors.White
+        )
     }
 }
 
 /** Розовый бейдж в углу картинки: «Пора пополнить», «−12%». */
 @Composable
-fun Badge(text: String, background: Color, modifier: Modifier = Modifier, content: Color = FreshColors.White) {
+fun Badge(
+    text: String,
+    background: Color,
+    modifier: Modifier = Modifier,
+    content: Color = FreshColors.White
+) {
     Text(
         text,
         color = content,
         style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, lineHeight = 15.sp),
         fontWeight = FontWeight.Bold,
         maxLines = 1,
-        modifier = modifier.clip(CircleShape).background(background).padding(horizontal = 7.dp, vertical = 1.5.dp),
+        modifier = modifier.clip(CircleShape).background(background)
+            .padding(horizontal = 7.dp, vertical = 1.5.dp),
     )
 }
 
 /** Название и вес одной строкой: вес серым, как в карточках референса. */
 @Composable
-fun NameWithUnit(name: String, unit: String, modifier: Modifier = Modifier, lines: Int = 2, minLines: Int = lines) {
+fun NameWithUnit(
+    name: String,
+    unit: String,
+    modifier: Modifier = Modifier,
+    lines: Int = 2,
+    minLines: Int = lines
+) {
     Text(
         buildAnnotatedString {
             append(name)
@@ -239,17 +311,24 @@ fun ProductCard(
                 Badge(
                     "-$discountPercent%",
                     FreshColors.Pink,
-                    Modifier.align(Alignment.TopStart).padding(start = if (carousel) 10.dp else 12.dp, top = if (carousel) 12.dp else 14.dp),
+                    Modifier.align(Alignment.TopStart).padding(
+                        start = if (carousel) 10.dp else 12.dp,
+                        top = if (carousel) 12.dp else 14.dp
+                    ),
                 )
             }
             // Сердечко в вырезе угла, как в приложении; нажатие добавляет товар в избранное.
             val favorite = productId != null && productId in Favorites.ids
             Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-6).dp).size(32.dp).clip(CircleShape)
+                Modifier.align(Alignment.TopEnd).offset(x = 5.dp, y = (-6).dp).size(32.dp)
+                    .clip(CircleShape)
                     .background(FreshColors.Surface)
                     .then(
                         if (productId != null) {
-                            Modifier.clickable(role = Role.Button, onClickLabel = if (favorite) "Убрать из избранного" else "В избранное") {
+                            Modifier.clickable(
+                                role = Role.Button,
+                                onClickLabel = if (favorite) "Убрать из избранного" else "В избранное"
+                            ) {
                                 Favorites.toggle(productId)
                             }
                         } else {
@@ -258,40 +337,65 @@ fun ProductCard(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
-                NavIconView(NavIcon.Heart, if (favorite) HeartRed else HeartGray, Modifier.offset(x = (-2).dp, y = 2.dp), size = 20.dp)
+                NavIconView(
+                    NavIcon.Heart,
+                    if (favorite) HeartRed else HeartGray,
+                    Modifier.offset(x = (-2).dp, y = 2.dp),
+                    size = 20.dp
+                )
             }
             CartControl(
                 quantity = quantity,
                 onAdd = onAdd,
                 onChange = onQuantityChange,
                 size = if (carousel) 36.dp else 43.dp,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(start = 6.dp, end = 6.dp, bottom = 4.dp),
+                modifier = Modifier.align(Alignment.BottomEnd)
+                    .padding(start = 6.dp, end = 6.dp, bottom = 4.dp),
             )
         }
         Row(
-            Modifier.padding(start = if (carousel) 4.dp else 8.dp, top = if (carousel) 6.dp else 7.dp),
+            Modifier.padding(
+                start = if (carousel) 4.dp else 8.dp,
+                top = if (carousel) 6.dp else 7.dp
+            ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(price, style = if (carousel) CarouselPriceStyle else PriceStyle)
             if (oldPrice != null) {
                 // Зелёная плашка карты и зачёркнутая цена, как у скидок в приложении.
                 Box(
-                    Modifier.padding(start = 5.dp).size(17.dp, 12.dp).clip(RoundedCornerShape(3.dp)).background(FreshColors.Bank),
+                    Modifier.padding(start = 5.dp).size(17.dp, 12.dp).clip(RoundedCornerShape(3.dp))
+                        .background(FreshColors.Bank),
                     contentAlignment = Alignment.TopCenter,
                 ) {
-                    Box(Modifier.padding(top = 3.dp).fillMaxWidth().height(2.dp).background(Color.White.copy(alpha = 0.55f)))
+                    Box(
+                        Modifier.padding(top = 3.dp).fillMaxWidth().height(2.dp)
+                            .background(Color.White.copy(alpha = 0.55f))
+                    )
                 }
                 Text(
                     oldPrice,
                     color = FreshColors.Muted,
-                    style = TextStyle(fontSize = if (carousel) 13.sp else 15.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.LineThrough),
+                    style = TextStyle(
+                        fontSize = if (carousel) 13.sp else 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textDecoration = TextDecoration.LineThrough
+                    ),
                     modifier = Modifier.padding(start = 5.dp),
                 )
             }
         }
         if (tag != null) {
-            Row(Modifier.padding(start = if (carousel) 4.dp else 8.dp, top = 1.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (tagIcon != null) NavIconView(tagIcon, tagColor, Modifier.padding(end = 5.dp), size = 15.dp)
+            Row(
+                Modifier.padding(start = if (carousel) 4.dp else 8.dp, top = 1.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (tagIcon != null) NavIconView(
+                    tagIcon,
+                    tagColor,
+                    Modifier.padding(end = 5.dp),
+                    size = 15.dp
+                )
                 Text(
                     tag,
                     color = tagColor,
@@ -311,7 +415,11 @@ fun ProductCard(
             Modifier.padding(start = inset, end = inset, bottom = if (withRating) 0.dp else 8.dp),
             minLines = if (withRating) 1 else 2,
         )
-        if (withRating) RatingRow(rating!!, reviews!!, Modifier.padding(start = inset, top = 4.dp, bottom = 8.dp))
+        if (withRating) RatingRow(
+            rating!!,
+            reviews!!,
+            Modifier.padding(start = inset, top = 4.dp, bottom = 8.dp)
+        )
     }
 }
 
@@ -325,7 +433,12 @@ fun RatingRow(rating: Double, reviews: Int, modifier: Modifier = Modifier) {
             style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold),
             modifier = Modifier.padding(start = 5.dp),
         )
-        NavIconView(NavIcon.Comment, FreshColors.NavInactive, Modifier.padding(start = 10.dp), size = 14.dp)
+        NavIconView(
+            NavIcon.Comment,
+            FreshColors.NavInactive,
+            Modifier.padding(start = 10.dp),
+            size = 14.dp
+        )
         Text(
             groupThousands(reviews),
             color = FreshColors.Muted,
@@ -336,7 +449,8 @@ fun RatingRow(rating: Double, reviews: Int, modifier: Modifier = Modifier) {
 }
 
 /** 15801 → «15 801», как в приложении (узкий неразрывный пробел). */
-private fun groupThousands(n: Int): String = n.toString().reversed().chunked(3).joinToString("\u202F").reversed()
+private fun groupThousands(n: Int): String =
+    n.toString().reversed().chunked(3).joinToString("\u202F").reversed()
 
 /** Избранное прототипа: живёт, пока открыто приложение, на ленту и корзину не влияет. */
 object Favorites {
@@ -355,7 +469,8 @@ private val StarOrange = Color(0xFFFFA800)
 
 /** Цена в карточке товара: в сетке крупная, в горизонтальной подборке мельче, как в приложении. */
 val PriceStyle = TextStyle(fontSize = 21.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
-val CarouselPriceStyle = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold)
+val CarouselPriceStyle =
+    TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold)
 
 /** Заголовок секции: «Пора пополнить», «Вы покупали». */
 @Composable
@@ -382,7 +497,8 @@ fun Pill(text: String, background: Color, content: Color, modifier: Modifier = M
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         maxLines = 1,
-        modifier = modifier.clip(CircleShape).background(background).padding(horizontal = 8.dp, vertical = 3.dp),
+        modifier = modifier.clip(CircleShape).background(background)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 

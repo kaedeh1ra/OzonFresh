@@ -108,7 +108,10 @@ fun FreshSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifie
             Text(
                 text = data.visuals.message,
                 color = FreshColors.White,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 14.sp, lineHeight = 19.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 14.sp,
+                    lineHeight = 19.sp
+                ),
                 fontWeight = FontWeight.Medium,
                 modifier = Modifier.weight(1f),
             )
@@ -118,7 +121,10 @@ fun FreshSnackbarHost(hostState: SnackbarHostState, modifier: Modifier = Modifie
                     Modifier
                         .clip(CircleShape)
                         .background(FreshColors.Teal.copy(alpha = 0.16f))
-                        .clickable(role = Role.Button, onClickLabel = action) { data.performAction() }
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = action
+                        ) { data.performAction() }
                         .padding(horizontal = 12.dp, vertical = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {

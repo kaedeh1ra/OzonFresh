@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -106,7 +105,8 @@ class ProductViewModel(
 
 @Composable
 private fun ProductRoute(productId: String, navigator: AppNavigator) {
-    val viewModel = koinViewModel<ProductViewModel>(key = "product-$productId") { parametersOf(productId) }
+    val viewModel =
+        koinViewModel<ProductViewModel>(key = "product-$productId") { parametersOf(productId) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     ProductScreen(state, viewModel::onIntent, onBack = navigator::up)
 }
@@ -116,7 +116,11 @@ private fun ProductRoute(productId: String, navigator: AppNavigator) {
  * На широком экране (раскрытый складной телефон) картинка слева, описание и покупка справа.
  */
 @Composable
-fun ProductScreen(state: ProductContract.State, onIntent: (ProductContract.Intent) -> Unit, onBack: () -> Unit) {
+fun ProductScreen(
+    state: ProductContract.State,
+    onIntent: (ProductContract.Intent) -> Unit,
+    onBack: () -> Unit
+) {
     val product = state.product
     SheetScreen {
         if (product == null) {
@@ -140,7 +144,10 @@ fun ProductScreen(state: ProductContract.State, onIntent: (ProductContract.Inten
             }
             BuyRow(product, state.quantity, onIntent)
         } else {
-            Row(Modifier.weight(1f).padding(12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                Modifier.weight(1f).padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
                 ProductImage(
                     product.emoji,
                     Modifier.weight(1f).fillMaxHeight(),
@@ -150,7 +157,12 @@ fun ProductScreen(state: ProductContract.State, onIntent: (ProductContract.Inten
                 )
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     CloseRow(onBack, Modifier.align(Alignment.End))
-                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { ProductInfo(product, inset = 0.dp) }
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        ProductInfo(
+                            product,
+                            inset = 0.dp
+                        )
+                    }
                     BuyRow(product, state.quantity, onIntent, inset = 0.dp)
                 }
             }
@@ -188,7 +200,10 @@ private fun ProductInfo(product: Product, inset: Dp = ScreenPadding) {
             .clip(RoundedCornerShape(22.dp)).background(FreshColors.Card).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Text("О товаре", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, lineHeight = 20.sp))
+        Text(
+            "О товаре",
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, lineHeight = 20.sp)
+        )
         Text(
             product.description.ifBlank { "Описание появится позже." },
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 19.sp),
@@ -198,19 +213,34 @@ private fun ProductInfo(product: Product, inset: Dp = ScreenPadding) {
 }
 
 @Composable
-private fun BuyRow(product: Product, quantity: Int, onIntent: (ProductContract.Intent) -> Unit, inset: Dp = ScreenPadding) {
+private fun BuyRow(
+    product: Product,
+    quantity: Int,
+    onIntent: (ProductContract.Intent) -> Unit,
+    inset: Dp = ScreenPadding
+) {
     Row(
-        Modifier.fillMaxWidth().padding(start = inset + 6.dp, end = inset, top = 10.dp, bottom = 12.dp),
+        Modifier.fillMaxWidth()
+            .padding(start = inset + 6.dp, end = inset, top = 10.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(product.price.rub(), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+        Text(
+            product.price.rub(),
+            style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.weight(1f)
+        )
         if (quantity == 0) {
             Button(
                 onClick = { onIntent(ProductContract.Intent.Add) },
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.weight(1.2f).height(50.dp),
-            ) { Text("В корзину", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)) }
+            ) {
+                Text(
+                    "В корзину",
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp)
+                )
+            }
         } else {
             QuantityStepper(
                 quantity,

@@ -7,13 +7,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -91,7 +89,13 @@ class CheckoutViewModel(
             is CheckoutContract.Intent.SelectSlot -> setState { copy(slot = intent.index) }
             is CheckoutContract.Intent.SelectPayment -> setState { copy(payment = intent.index) }
             CheckoutContract.Intent.Pay -> when (val result = placeOrder()) {
-                is OrderResult.Placed -> sendEffect(CheckoutContract.Effect.OrderPlaced(result.orderId, result.total))
+                is OrderResult.Placed -> sendEffect(
+                    CheckoutContract.Effect.OrderPlaced(
+                        result.orderId,
+                        result.total
+                    )
+                )
+
                 is OrderResult.ItemsUnavailable -> setState { copy(unavailable = result.products) }
                 OrderResult.EmptyCart -> sendEffect(CheckoutContract.Effect.BackToCart)
             }
@@ -111,7 +115,13 @@ internal fun CheckoutRoute(navigator: AppNavigator) {
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             // Стек забывается: «назад» с экрана «Заказ оформлен» ведёт на главную, а не в пустое оформление.
-            is CheckoutContract.Effect.OrderPlaced -> navigator.openClean(CartRoutes.orderDone(effect.orderId, effect.total))
+            is CheckoutContract.Effect.OrderPlaced -> navigator.openClean(
+                CartRoutes.orderDone(
+                    effect.orderId,
+                    effect.total
+                )
+            )
+
             CheckoutContract.Effect.BackToCart -> navigator.up()
         }
     }
@@ -132,43 +142,51 @@ fun CheckoutScreen(
             Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-        Column(
-            Modifier.widthIn(max = READABLE_WIDTH).fillMaxWidth().padding(horizontal = padding),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
-        ) {
-            Section("Адрес доставки") {
-                Text(state.address, style = MaterialTheme.typography.bodyLarge)
+            Column(
+                Modifier.widthIn(max = READABLE_WIDTH).fillMaxWidth().padding(horizontal = padding),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                Section("Адрес доставки") {
+                    Text(state.address, style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        "Подъезд 2, этаж 5. Позвонить за 5 минут",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Section("Когда привезти") {
+                    CheckoutContract.slots.forEachIndexed { index, slot ->
+                        Choice(
+                            slot,
+                            selected = state.slot == index
+                        ) { onIntent(CheckoutContract.Intent.SelectSlot(index)) }
+                    }
+                }
+                Section("Оплата") {
+                    CheckoutContract.payments.forEachIndexed { index, payment ->
+                        Choice(payment, selected = state.payment == index) {
+                            onIntent(CheckoutContract.Intent.SelectPayment(index))
+                        }
+                    }
+                }
+                SummaryCard(
+                    state.summary,
+                    Modifier.clip(RoundedCornerShape(24.dp)).background(FreshColors.Card)
+                        .padding(16.dp)
+                )
                 Text(
-                    "Подъезд 2, этаж 5. Позвонить за 5 минут",
+                    "Прототип: оплата не списывается, заказ сразу считается доставленным.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Section("Когда привезти") {
-                CheckoutContract.slots.forEachIndexed { index, slot ->
-                    Choice(slot, selected = state.slot == index) { onIntent(CheckoutContract.Intent.SelectSlot(index)) }
-                }
-            }
-            Section("Оплата") {
-                CheckoutContract.payments.forEachIndexed { index, payment ->
-                    Choice(payment, selected = state.payment == index) {
-                        onIntent(CheckoutContract.Intent.SelectPayment(index))
-                    }
-                }
-            }
-            SummaryCard(state.summary, Modifier.clip(RoundedCornerShape(24.dp)).background(FreshColors.Card).padding(16.dp))
-            Text(
-                "Прототип: оплата не списывается, заказ сразу считается доставленным.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
         }
         Button(
             onClick = { onIntent(CheckoutContract.Intent.Pay) },
             enabled = state.summary.items.isNotEmpty(),
             shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = READABLE_WIDTH).fillMaxWidth()
+            modifier = Modifier.align(Alignment.CenterHorizontally).widthIn(max = READABLE_WIDTH)
+                .fillMaxWidth()
                 .padding(horizontal = padding, vertical = 10.dp).height(48.dp),
         ) {
             Text("Оплатить ${state.summary.total.rub()}", style = ButtonTextStyle)
@@ -205,7 +223,8 @@ private fun Section(title: String, content: @Composable () -> Unit) {
 
 @Composable
 private fun Choice(text: String, selected: Boolean, onClick: () -> Unit) {
-    val border = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
+    val border =
+        if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant
     Row(
         Modifier
             .fillMaxWidth()

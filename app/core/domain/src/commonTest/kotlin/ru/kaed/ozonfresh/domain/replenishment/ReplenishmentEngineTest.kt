@@ -122,10 +122,19 @@ class ReplenishmentEngineTest {
         val answers = mapOf("milk" to engine.dismiss(shown, current = null))
 
         assertTrue(feed("2026-11-05", feedback = answers).isEmpty())
-        assertEquals(ReplenishmentStatus.DISMISSED, milkItem("2026-11-05", feedback = answers).status)
+        assertEquals(
+            ReplenishmentStatus.DISMISSED,
+            milkItem("2026-11-05", feedback = answers).status
+        )
 
         val historyWithNewPurchase = milkHistory + Purchase("o5", "milk", day("2026-11-06"), 1)
-        assertTrue(feed("2026-11-13", purchases = historyWithNewPurchase, feedback = answers).isEmpty())
+        assertTrue(
+            feed(
+                "2026-11-13",
+                purchases = historyWithNewPurchase,
+                feedback = answers
+            ).isEmpty()
+        )
         assertEquals(
             ReplenishmentStatus.DISMISSED,
             milkItem("2026-11-13", purchases = historyWithNewPurchase, feedback = answers).status,
@@ -148,7 +157,8 @@ class ReplenishmentEngineTest {
             Purchase("e2", "eggs", day("2026-10-18"), 1),
             Purchase("e3", "eggs", day("2026-10-28"), 1),
         )
-        val ids = engine.feed(day("2026-11-05"), allProducts, history, allStock).map { it.product.id }
+        val ids =
+            engine.feed(day("2026-11-05"), allProducts, history, allStock).map { it.product.id }
         assertEquals(listOf("bread", "milk", "eggs"), ids)
     }
 
@@ -167,7 +177,9 @@ class ReplenishmentEngineTest {
         // Срок по новой истории, сдвиг от «Ещё есть» к старой покупке больше не применяется.
         assertEquals(day("2026-11-20"), item.dueDate)
         assertEquals(ReplenishmentStatus.TOO_EARLY, item.status)
-        assertEquals(listOf("milk"), feed("2026-11-18", purchases = history, feedback = answers).map { it.product.id })
+        assertEquals(
+            listOf("milk"),
+            feed("2026-11-18", purchases = history, feedback = answers).map { it.product.id })
     }
 
     @Test
@@ -176,7 +188,9 @@ class ReplenishmentEngineTest {
         val first = ReplenishmentEpisodes.newWindows(shown, seenWindows = emptySet())
         assertEquals(setOf("milk@2026-11-05"), first)
 
-        assertTrue(ReplenishmentEpisodes.newWindows(feed("2026-11-07"), seenWindows = first).isEmpty())
+        assertTrue(
+            ReplenishmentEpisodes.newWindows(feed("2026-11-07"), seenWindows = first).isEmpty()
+        )
     }
 
     @Test

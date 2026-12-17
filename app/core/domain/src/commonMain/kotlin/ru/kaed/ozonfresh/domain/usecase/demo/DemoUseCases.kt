@@ -83,8 +83,20 @@ class DemoControlsUseCase(
         stockRepository.set(id, if (input.inStock) 20 else 0)
 
         val history = listOf(
-            Purchase(purchases.nextOrderId(), id, lastPurchase - interval * 2, qty, PurchaseStatus.DELIVERED),
-            Purchase(purchases.nextOrderId(), id, lastPurchase - interval, qty, PurchaseStatus.DELIVERED),
+            Purchase(
+                purchases.nextOrderId(),
+                id,
+                lastPurchase - interval * 2,
+                qty,
+                PurchaseStatus.DELIVERED
+            ),
+            Purchase(
+                purchases.nextOrderId(),
+                id,
+                lastPurchase - interval,
+                qty,
+                PurchaseStatus.DELIVERED
+            ),
             Purchase(purchases.nextOrderId(), id, lastPurchase, qty, PurchaseStatus.DELIVERED),
         )
         purchases.add(history)

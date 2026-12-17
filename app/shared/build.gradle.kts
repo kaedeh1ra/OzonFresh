@@ -1,5 +1,5 @@
-import ru.kaed.ozonfresh.buildlogic.Constants
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+import ru.kaed.ozonfresh.buildlogic.Constants
 
 plugins {
     id("kmp.compose")

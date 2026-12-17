@@ -34,14 +34,30 @@ class TileCell(
 fun TileGrid(allCells: List<TileCell>, modifier: Modifier = Modifier, columns: Int? = null) {
     val width = LocalWindowWidth.current
     val columns = columns
-        ?: ((width - TILE_GRID_EDGE * 2 + TILE_GRID_GAP) / (TILE_GRID_CELL + TILE_GRID_GAP)).toInt().coerceAtLeast(3)
+        ?: ((width - TILE_GRID_EDGE * 2 + TILE_GRID_GAP) / (TILE_GRID_CELL + TILE_GRID_GAP)).toInt()
+            .coerceAtLeast(3)
     // На широком экране секция помещается в одну строку: высокая плитка оставила бы под соседями пустоту.
-    val cells = if (columns > 3) allCells.map { TileCell(it.title, it.emoji, it.cols, 1, it.photo, it.onClick) } else allCells
+    val cells = if (columns > 3) allCells.map {
+        TileCell(
+            it.title,
+            it.emoji,
+            it.cols,
+            1,
+            it.photo,
+            it.onClick
+        )
+    } else allCells
     val placement = remember(cells, columns) { pack(cells, columns) }
     Layout(
         content = {
             cells.forEach { c ->
-                CategoryTile(c.title, c.emoji, c.onClick, emojiSize = if (c.rows > 1) 80 else 64, photo = c.photo)
+                CategoryTile(
+                    c.title,
+                    c.emoji,
+                    c.onClick,
+                    emojiSize = if (c.rows > 1) 80 else 64,
+                    photo = c.photo
+                )
             }
         },
         modifier = modifier.fillMaxWidth().padding(horizontal = TILE_GRID_EDGE),
@@ -70,8 +86,17 @@ private fun pack(cells: List<TileCell>, columns: Int): List<Pair<Int, Int>> {
     val taken = mutableSetOf<Pair<Int, Int>>()
     return cells.map { c ->
         val cols = c.cols.coerceAtMost(columns)
-        fun fits(x: Int, y: Int) = (x until x + cols).all { cx -> (y until y + c.rows).all { cy -> (cx to cy) !in taken } }
-        val spot = generateSequence(0) { it + 1 }.firstNotNullOf { y -> (0..columns - cols).firstOrNull { x -> fits(x, y) }?.let { it to y } }
+        fun fits(x: Int, y: Int) =
+            (x until x + cols).all { cx -> (y until y + c.rows).all { cy -> (cx to cy) !in taken } }
+
+        val spot = generateSequence(0) { it + 1 }.firstNotNullOf { y ->
+            (0..columns - cols).firstOrNull { x ->
+                fits(
+                    x,
+                    y
+                )
+            }?.let { it to y }
+        }
         for (cx in spot.first until spot.first + cols) for (cy in spot.second until spot.second + c.rows) taken += cx to cy
         spot
     }

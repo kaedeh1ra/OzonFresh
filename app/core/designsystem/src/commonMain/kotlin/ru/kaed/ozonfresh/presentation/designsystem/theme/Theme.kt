@@ -98,45 +98,51 @@ object FreshColors {
     val Teal = Color(0xFF00C2C2)
     val Pink = Color(0xFFFF4A91)
     val Red = Color(0xFFF2453D)
+
     /** Полоска прогресса до бесплатной доставки. */
     val Progress = Color(0xFF28A388)
+
     /** Зелёная плашка карты рядом с ценой. */
     val Bank = Color(0xFF3DB566)
+
     /** Белый, который не меняется с темой: кнопка корзины, степпер на фото, текст на цветном. */
     val White = Color.White
+
     /** Чёрный на белом в обеих темах: иконки на кнопке корзины и степпере. */
     val OnWhite = Color(0xFF0F0F0F)
+
     /** Фон фото товаров: снимки светлые и в тёмной теме. */
     val PhotoBg = Color(0xFFF6F7FB)
 }
 
-private fun colorScheme(p: FreshPalette, dark: Boolean) = (if (dark) darkColorScheme() else lightColorScheme()).copy(
-    primary = FreshColors.Teal,
-    onPrimary = Color.White,
-    primaryContainer = p.tealSoft,
-    onPrimaryContainer = p.tealText,
-    secondary = FreshColors.Pink,
-    onSecondary = Color.White,
-    secondaryContainer = p.pinkSoft,
-    onSecondaryContainer = p.pinkDark,
-    tertiary = p.tealText,
-    background = p.canvas,
-    onBackground = p.ink,
-    surface = p.surface,
-    onSurface = p.ink,
-    surfaceVariant = p.card,
-    onSurfaceVariant = p.muted,
-    surfaceContainerLowest = p.surface,
-    surfaceContainerLow = p.surface,
-    surfaceContainer = p.surface,
-    surfaceContainerHigh = p.surface,
-    surfaceContainerHighest = p.card,
-    outline = if (dark) Color(0xFF4A4F57) else Color(0xFFC3C8CF),
-    outlineVariant = p.line,
-    error = FreshColors.Red,
-    inverseSurface = if (dark) Color(0xFFE6E8EB) else Color(0xFF2F3135),
-    inverseOnSurface = if (dark) Color(0xFF0F0F0F) else Color.White,
-)
+private fun colorScheme(p: FreshPalette, dark: Boolean) =
+    (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = FreshColors.Teal,
+        onPrimary = Color.White,
+        primaryContainer = p.tealSoft,
+        onPrimaryContainer = p.tealText,
+        secondary = FreshColors.Pink,
+        onSecondary = Color.White,
+        secondaryContainer = p.pinkSoft,
+        onSecondaryContainer = p.pinkDark,
+        tertiary = p.tealText,
+        background = p.canvas,
+        onBackground = p.ink,
+        surface = p.surface,
+        onSurface = p.ink,
+        surfaceVariant = p.card,
+        onSurfaceVariant = p.muted,
+        surfaceContainerLowest = p.surface,
+        surfaceContainerLow = p.surface,
+        surfaceContainer = p.surface,
+        surfaceContainerHigh = p.surface,
+        surfaceContainerHighest = p.card,
+        outline = if (dark) Color(0xFF4A4F57) else Color(0xFFC3C8CF),
+        outlineVariant = p.line,
+        error = FreshColors.Red,
+        inverseSurface = if (dark) Color(0xFFE6E8EB) else Color(0xFF2F3135),
+        inverseOnSurface = if (dark) Color(0xFF0F0F0F) else Color.White,
+    )
 
 private val FreshShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
@@ -149,11 +155,31 @@ private val FreshShapes = Shapes(
 private val FreshTypography = Typography().run {
     copy(
         // Размеры подогнаны по скриншотам приложения: оно плотнее стандартной шкалы Material.
-        headlineMedium = headlineMedium.copy(fontWeight = FontWeight.ExtraBold, fontSize = 25.sp, lineHeight = 30.sp),
-        headlineSmall = headlineSmall.copy(fontWeight = FontWeight.ExtraBold, fontSize = 21.sp, lineHeight = 26.sp),
-        titleLarge = titleLarge.copy(fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 22.sp),
-        titleMedium = titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp),
-        titleSmall = titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp, lineHeight = 17.sp),
+        headlineMedium = headlineMedium.copy(
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 25.sp,
+            lineHeight = 30.sp
+        ),
+        headlineSmall = headlineSmall.copy(
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 21.sp,
+            lineHeight = 26.sp
+        ),
+        titleLarge = titleLarge.copy(
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 17.sp,
+            lineHeight = 22.sp
+        ),
+        titleMedium = titleMedium.copy(
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            lineHeight = 18.sp
+        ),
+        titleSmall = titleSmall.copy(
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            lineHeight = 17.sp
+        ),
         labelLarge = labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp),
         labelMedium = labelMedium.copy(fontSize = 11.sp),
         bodyLarge = bodyLarge.copy(fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.sp),

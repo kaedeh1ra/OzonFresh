@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -48,11 +47,9 @@ import ru.kaed.ozonfresh.navigation.FeatureEntry
 import ru.kaed.ozonfresh.navigation.FeatureHost
 import ru.kaed.ozonfresh.navigation.FeaturePlugin
 import ru.kaed.ozonfresh.navigation.screen
-import ru.kaed.ozonfresh.presentation.designsystem.components.CategoryTile
 import ru.kaed.ozonfresh.presentation.designsystem.components.FreshSnackbarHost
 import ru.kaed.ozonfresh.presentation.designsystem.components.GRID_EDGE
 import ru.kaed.ozonfresh.presentation.designsystem.components.GRID_GAP
-import ru.kaed.ozonfresh.presentation.designsystem.components.LocalWindowWidth
 import ru.kaed.ozonfresh.presentation.designsystem.components.MessageState
 import ru.kaed.ozonfresh.presentation.designsystem.components.NavIcon
 import ru.kaed.ozonfresh.presentation.designsystem.components.ProductCard
@@ -95,7 +92,12 @@ object CatalogContract {
     ) {
         fun productsIn(categoryId: String) = products.filter { it.categoryId == categoryId }
         val searchResults: List<Product>
-            get() = if (query.isBlank()) emptyList() else products.filter { it.name.contains(query.trim(), ignoreCase = true) }
+            get() = if (query.isBlank()) emptyList() else products.filter {
+                it.name.contains(
+                    query.trim(),
+                    ignoreCase = true
+                )
+            }
     }
 
     sealed interface Intent {
@@ -112,7 +114,11 @@ class CatalogViewModel(
     private val addToCart: AddToCartUseCase,
     private val changeQuantity: ChangeCartQuantityUseCase,
 ) : MviViewModel<CatalogContract.State, CatalogContract.Intent, Nothing>(
-    CatalogContract.State(categories = catalog.categories, products = catalog.products, address = today.address),
+    CatalogContract.State(
+        categories = catalog.categories,
+        products = catalog.products,
+        address = today.address
+    ),
 ) {
     init {
         catalog.productsFlow.onEach { products ->
@@ -127,7 +133,10 @@ class CatalogViewModel(
         when (intent) {
             is CatalogContract.Intent.Search -> setState { copy(query = intent.query) }
             is CatalogContract.Intent.Add -> addToCart(intent.productId)
-            is CatalogContract.Intent.ChangeQuantity -> changeQuantity(intent.productId, intent.quantity)
+            is CatalogContract.Intent.ChangeQuantity -> changeQuantity(
+                intent.productId,
+                intent.quantity
+            )
         }
     }
 }
@@ -174,7 +183,10 @@ fun CatalogScreen(
         // Раздел открыт поверх каталога: белый лист с заголовком и сеткой товаров.
         SheetScreen {
             ScreenHeader(category.title, onBack)
-            LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
+            LazyColumn(
+                Modifier.weight(1f),
+                contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)
+            ) {
                 productGrid(state.productsIn(category.id), columns, state, onIntent, onOpenProduct)
             }
         }
@@ -185,7 +197,10 @@ fun CatalogScreen(
         item(key = "header") { ShopHeader(state.address) }
         stickyHeader(key = "search") {
             Box(Modifier.background(FreshColors.Dark)) {
-                Column(Modifier.sectionPart(top = true, bottom = false, onDark = true).padding(top = 10.dp, bottom = 10.dp)) {
+                Column(
+                    Modifier.sectionPart(top = true, bottom = false, onDark = true)
+                        .padding(top = 10.dp, bottom = 10.dp)
+                ) {
                     SearchBar(
                         Modifier.padding(horizontal = ScreenPadding),
                         value = state.query,
@@ -197,18 +212,32 @@ fun CatalogScreen(
         if (state.query.isBlank()) {
             val byId = state.categories.associateBy { it.id }
             item(key = "promo") {
-                Column(Modifier.sectionPart(top = false, bottom = true).padding(top = 3.dp, bottom = TILE_GRID_EDGE)) {
+                Column(
+                    Modifier.sectionPart(top = false, bottom = true)
+                        .padding(top = 3.dp, bottom = TILE_GRID_EDGE)
+                ) {
                     TileGrid(PROMO_TILES.map { tile -> tile.toCell { onPromo(tile.title) } })
                 }
             }
             CATALOG_SECTIONS.forEach { section ->
                 val cells = section.tiles.mapNotNull { tile ->
-                    byId[tile.id]?.let { c -> TileCell(c.title, c.emoji, tile.cols, tile.rows, tilePhoto(c.id)) { onOpenCategory(c.id) } }
+                    byId[tile.id]?.let { c ->
+                        TileCell(
+                            c.title,
+                            c.emoji,
+                            tile.cols,
+                            tile.rows,
+                            tilePhoto(c.id)
+                        ) { onOpenCategory(c.id) }
+                    }
                 }
                 if (cells.isNotEmpty()) {
                     item(key = "section-" + section.title) {
                         ShopSection(contentPadding = 20.dp, bottomPadding = TILE_GRID_EDGE) {
-                            SectionTitle(section.title, Modifier.padding(horizontal = ScreenPadding))
+                            SectionTitle(
+                                section.title,
+                                Modifier.padding(horizontal = ScreenPadding)
+                            )
                             TileGrid(cells, Modifier.padding(top = 14.dp))
                         }
                     }
@@ -224,10 +253,22 @@ fun CatalogScreen(
             item(key = "results-title") {
                 SectionTitle(
                     "Нашли ${state.searchResults.size}",
-                    Modifier.sectionPart(top = false, bottom = false).padding(start = ScreenPadding, end = ScreenPadding, top = 6.dp, bottom = 12.dp),
+                    Modifier.sectionPart(top = false, bottom = false).padding(
+                        start = ScreenPadding,
+                        end = ScreenPadding,
+                        top = 6.dp,
+                        bottom = 12.dp
+                    ),
                 )
             }
-            productGrid(state.searchResults, columns, state, onIntent, onOpenProduct, inSection = true)
+            productGrid(
+                state.searchResults,
+                columns,
+                state,
+                onIntent,
+                onOpenProduct,
+                inSection = true
+            )
         }
     }
 }
@@ -253,10 +294,19 @@ private val PROMO_TILES = listOf(
 private val CATALOG_SECTIONS = listOf(
     CatalogSection(
         "Продукты",
-        listOf(TileSpec("dairy", rows = 2), TileSpec("fruits", cols = 2), TileSpec("meat"), TileSpec("bakery"), TileSpec("grocery")),
+        listOf(
+            TileSpec("dairy", rows = 2),
+            TileSpec("fruits", cols = 2),
+            TileSpec("meat"),
+            TileSpec("bakery"),
+            TileSpec("grocery")
+        ),
     ),
     CatalogSection("Напитки", listOf(TileSpec("drinks"), TileSpec("coffee", cols = 2))),
-    CatalogSection("Для дома и питомцев", listOf(TileSpec("pets", cols = 2), TileSpec("household"))),
+    CatalogSection(
+        "Для дома и питомцев",
+        listOf(TileSpec("pets", cols = 2), TileSpec("household"))
+    ),
 )
 
 private fun LazyListScope.productGrid(
@@ -284,7 +334,14 @@ private fun LazyListScope.productGrid(
                     quantity = state.inCart[product.id] ?: 0,
                     onClick = { onOpenProduct(product.id) },
                     onAdd = { onIntent(CatalogContract.Intent.Add(product.id)) },
-                    onQuantityChange = { onIntent(CatalogContract.Intent.ChangeQuantity(product.id, it)) },
+                    onQuantityChange = {
+                        onIntent(
+                            CatalogContract.Intent.ChangeQuantity(
+                                product.id,
+                                it
+                            )
+                        )
+                    },
                     modifier = Modifier.weight(1f),
                     productId = product.id,
                     oldPrice = product.oldPrice?.rub(),

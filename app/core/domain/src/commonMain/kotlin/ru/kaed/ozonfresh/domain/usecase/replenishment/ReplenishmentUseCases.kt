@@ -116,7 +116,12 @@ class AddFromFeedUseCase(
 ) {
     operator fun invoke(item: ReplenishmentItem) {
         cart.add(item.product.id, CartSource.REPLENISHMENT)
-        events.log(PilotEventType.ADD, settings.today.value, settings.group.value, item.product.name)
+        events.log(
+            PilotEventType.ADD,
+            settings.today.value,
+            settings.group.value,
+            item.product.name
+        )
     }
 }
 
@@ -155,7 +160,11 @@ class UndoStillHaveUseCase(
     private val events: PilotEventRepository,
     private val settings: DemoSettingsRepository,
 ) {
-    operator fun invoke(productId: String, productName: String, previousFeedback: ReplenishmentFeedback?) {
+    operator fun invoke(
+        productId: String,
+        productName: String,
+        previousFeedback: ReplenishmentFeedback?
+    ) {
         if (previousFeedback == null) {
             feedback.remove(productId)
         } else {

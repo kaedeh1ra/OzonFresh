@@ -1,5 +1,5 @@
-import ru.kaed.ozonfresh.buildlogic.Constants
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import ru.kaed.ozonfresh.buildlogic.Constants
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)

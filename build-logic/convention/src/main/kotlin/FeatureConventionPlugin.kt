@@ -1,10 +1,10 @@
-import ru.kaed.ozonfresh.buildlogic.Constants
-import ru.kaed.ozonfresh.buildlogic.library
-import ru.kaed.ozonfresh.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import ru.kaed.ozonfresh.buildlogic.Constants
+import ru.kaed.ozonfresh.buildlogic.library
+import ru.kaed.ozonfresh.buildlogic.libs
 
 /**
  * Фича: экран(ы) со своей ViewModel и Koin-модулем. Видит только core-модули, но не другие фичи:

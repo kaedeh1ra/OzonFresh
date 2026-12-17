@@ -72,7 +72,8 @@ actual fun showPlatformPushNotification(title: String, body: String) {
         return
     }
     runCatching {
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
+        val manager =
+            context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 PUSH_CHANNEL_ID,
@@ -83,10 +84,11 @@ actual fun showPlatformPushNotification(title: String, body: String) {
             }
             manager.createNotificationChannel(channel)
         }
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(EXTRA_OPEN_REPLENISHMENT_ALL, true)
-        }
+        val launchIntent =
+            context.packageManager.getLaunchIntentForPackage(context.packageName)?.apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(EXTRA_OPEN_REPLENISHMENT_ALL, true)
+            }
         val contentIntent = launchIntent?.let {
             PendingIntent.getActivity(
                 context,

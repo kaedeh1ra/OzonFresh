@@ -1,5 +1,3 @@
-import ru.kaed.ozonfresh.buildlogic.Constants
-import ru.kaed.ozonfresh.buildlogic.FeatureLayout
 import org.gradle.api.DefaultTask
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -12,6 +10,8 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.register
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import ru.kaed.ozonfresh.buildlogic.Constants
+import ru.kaed.ozonfresh.buildlogic.FeatureLayout
 
 /**
  * Сборка приложения из найденных фич: зависимость на каждую и сгенерированный список их Koin-модулей.

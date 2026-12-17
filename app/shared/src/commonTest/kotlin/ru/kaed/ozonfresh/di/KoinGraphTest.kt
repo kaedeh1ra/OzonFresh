@@ -1,8 +1,8 @@
 package ru.kaed.ozonfresh.di
 
+import org.koin.dsl.koinApplication
 import ru.kaed.ozonfresh.navigation.Destinations
 import ru.kaed.ozonfresh.navigation.FeaturePlugin
-import org.koin.dsl.koinApplication
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

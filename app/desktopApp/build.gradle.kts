@@ -1,6 +1,6 @@
-import ru.kaed.ozonfresh.buildlogic.Constants
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import ru.kaed.ozonfresh.buildlogic.Constants
 
 plugins {
     alias(libs.plugins.kotlinJvm)
@@ -37,7 +37,13 @@ compose.desktop {
         jvmArgs += "-Dapp.apiBaseUrl=$apiBaseUrl"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.Dmg)
+            targetFormats(
+                TargetFormat.Msi,
+                TargetFormat.Exe,
+                TargetFormat.Deb,
+                TargetFormat.Rpm,
+                TargetFormat.Dmg
+            )
             packageName = rootProject.name
             // MSI и DMG требуют версию вида MAJOR.MINOR.PATCH с MAJOR > 0.
             packageVersion = "1.0.0"

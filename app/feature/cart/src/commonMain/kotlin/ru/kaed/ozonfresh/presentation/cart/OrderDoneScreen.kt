@@ -44,8 +44,17 @@ fun OrderDoneScreen(orderId: String, total: Int, onHome: () -> Unit) {
                     lineTo(w * 0.45f, w * 0.66f)
                     lineTo(w * 0.72f, w * 0.38f)
                 }
-                drawPath(check, Color.White, style = Stroke(w * 0.08f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                drawCircle(Color.White.copy(alpha = 0.15f), radius = w * 0.42f, center = Offset(w / 2, w / 2), style = Stroke(w * 0.02f))
+                drawPath(
+                    check,
+                    Color.White,
+                    style = Stroke(w * 0.08f, cap = StrokeCap.Round, join = StrokeJoin.Round)
+                )
+                drawCircle(
+                    Color.White.copy(alpha = 0.15f),
+                    radius = w * 0.42f,
+                    center = Offset(w / 2, w / 2),
+                    style = Stroke(w * 0.02f)
+                )
             }
             Text(
                 "Заказ оформлен",
@@ -62,7 +71,8 @@ fun OrderDoneScreen(orderId: String, total: Int, onHome: () -> Unit) {
             Button(
                 onClick = onHome,
                 shape = RoundedCornerShape(16.dp),
-                modifier = Modifier.padding(top = 28.dp).widthIn(max = 360.dp).fillMaxWidth().height(48.dp),
+                modifier = Modifier.padding(top = 28.dp).widthIn(max = 360.dp).fillMaxWidth()
+                    .height(48.dp),
             ) {
                 Text("На главную", style = ButtonTextStyle)
             }

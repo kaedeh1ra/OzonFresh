@@ -1,6 +1,3 @@
-import ru.kaed.ozonfresh.buildlogic.FeatureLayout
-import ru.kaed.ozonfresh.buildlogic.FeatureName
-import ru.kaed.ozonfresh.buildlogic.FeatureTemplates
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
@@ -13,6 +10,9 @@ import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.options.Option
 import org.gradle.kotlin.dsl.register
+import ru.kaed.ozonfresh.buildlogic.FeatureLayout
+import ru.kaed.ozonfresh.buildlogic.FeatureName
+import ru.kaed.ozonfresh.buildlogic.FeatureTemplates
 
 class ScaffoldPlugin : Plugin<Project> {
     override fun apply(target: Project) {

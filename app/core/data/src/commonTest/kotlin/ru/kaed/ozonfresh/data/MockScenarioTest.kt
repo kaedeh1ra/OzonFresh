@@ -78,13 +78,25 @@ class MockScenarioTest {
         val milk = evaluate().single { it.product.id == "milk" }
         val result = stillHave(milk)
         assertTrue(
-            engine.feed(referenceDay, MockShopData.products, MockShopData.purchases(referenceDay), MockShopData.stock, feedback.feedback.value)
+            engine.feed(
+                referenceDay,
+                MockShopData.products,
+                MockShopData.purchases(referenceDay),
+                MockShopData.stock,
+                feedback.feedback.value
+            )
                 .none { it.product.id == "milk" },
         )
 
         undo(milk.product.id, milk.product.name, result.previousFeedback)
         assertTrue(
-            engine.feed(referenceDay, MockShopData.products, MockShopData.purchases(referenceDay), MockShopData.stock, feedback.feedback.value)
+            engine.feed(
+                referenceDay,
+                MockShopData.products,
+                MockShopData.purchases(referenceDay),
+                MockShopData.stock,
+                feedback.feedback.value
+            )
                 .any { it.product.id == "milk" },
         )
         assertEquals(
@@ -103,10 +115,18 @@ class MockScenarioTest {
         val feedback = InMemoryReplenishmentFeedbackRepository()
         val cart = InMemoryCartRepository()
         val push = InMemoryPushSubscriptionRepository()
-        val controls = DemoControlsUseCase(catalog, settings, stock, events, purchases, feedback, cart, push)
+        val controls =
+            DemoControlsUseCase(catalog, settings, stock, events, purchases, feedback, cart, push)
 
         controls.clearFeedForCustomOnly()
-        assertTrue(engine.feed(referenceDay, catalog.products, purchases.purchases.value, stock.stock.value).isEmpty())
+        assertTrue(
+            engine.feed(
+                referenceDay,
+                catalog.products,
+                purchases.purchases.value,
+                stock.stock.value
+            ).isEmpty()
+        )
 
         val added = controls.addCustomProduct(
             CustomProductInput(
@@ -120,7 +140,12 @@ class MockScenarioTest {
                 inStock = true,
             ),
         )
-        val feed = engine.feed(referenceDay, catalog.products, purchases.purchases.value, stock.stock.value)
+        val feed = engine.feed(
+            referenceDay,
+            catalog.products,
+            purchases.purchases.value,
+            stock.stock.value
+        )
         assertEquals(listOf(added.id), feed.map { it.product.id })
         assertEquals(7, feed.single().forecast.intervalDays)
         assertEquals(referenceDay, feed.single().dueDate)
@@ -174,7 +199,10 @@ class MockScenarioTest {
         assertEquals(setOf("milk", "coffee"), push.subscribedProductIds.value)
         val firstPush = triggerPush()
         assertEquals("Ozon Fresh · Пора пополнить", firstPush.title)
-        assertEquals("Молоко и кофе, похоже, скоро закончатся — успеем привезти к утру", firstPush.body)
+        assertEquals(
+            "Молоко и кофе, похоже, скоро закончатся — успеем привезти к утру",
+            firstPush.body
+        )
         assertEquals(1, received.size)
 
         val enabled = togglePush("bananas", "Бананы спелые")
@@ -183,7 +211,11 @@ class MockScenarioTest {
         val disabled = togglePush("coffee", "Кофе в зёрнах арабика")
         assertTrue(!disabled)
         assertEquals(
-            listOf(PilotEventType.PUSH_SENT, PilotEventType.PUSH_SUBSCRIBED, PilotEventType.PUSH_UNSUBSCRIBED),
+            listOf(
+                PilotEventType.PUSH_SENT,
+                PilotEventType.PUSH_SUBSCRIBED,
+                PilotEventType.PUSH_UNSUBSCRIBED
+            ),
             events.events.value.map { it.type },
         )
     }

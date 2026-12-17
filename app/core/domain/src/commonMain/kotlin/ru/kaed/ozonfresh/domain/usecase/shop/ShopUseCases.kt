@@ -32,7 +32,8 @@ data class CartSummary(val items: List<CartItem>) {
     val itemsTotal: Int get() = items.sumOf { it.total }
     val deliveryFee: Int get() = if (items.isEmpty() || itemsTotal >= FREE_DELIVERY_FROM) 0 else DELIVERY_FEE
     val total: Int get() = itemsTotal + deliveryFee
-    fun quantityOf(productId: String): Int = items.firstOrNull { it.product.id == productId }?.quantity ?: 0
+    fun quantityOf(productId: String): Int =
+        items.firstOrNull { it.product.id == productId }?.quantity ?: 0
 }
 
 class GetCatalogUseCase(private val catalog: CatalogRepository) {
@@ -47,12 +48,13 @@ class ObserveCartUseCase(
     private val cart: CartRepository,
     private val catalog: CatalogRepository,
 ) {
-    operator fun invoke(): Flow<CartSummary> = combine(cart.lines, catalog.productsFlow) { lines, products ->
-        val byId = products.associateBy { it.id }
-        CartSummary(lines.mapNotNull { line ->
-            byId[line.productId]?.let { CartItem(it, line.quantity, line.source) }
-        })
-    }
+    operator fun invoke(): Flow<CartSummary> =
+        combine(cart.lines, catalog.productsFlow) { lines, products ->
+            val byId = products.associateBy { it.id }
+            CartSummary(lines.mapNotNull { line ->
+                byId[line.productId]?.let { CartItem(it, line.quantity, line.source) }
+            })
+        }
 
     fun count(): Flow<Int> = cart.lines.map { lines -> lines.sumOf { it.quantity } }
 }
@@ -71,7 +73,8 @@ class ObserveTodayUseCase(private val settings: DemoSettingsRepository) {
 }
 
 sealed interface OrderResult {
-    data class Placed(val orderId: String, val total: Int, val count: Int, val day: Day) : OrderResult
+    data class Placed(val orderId: String, val total: Int, val count: Int, val day: Day) :
+        OrderResult
 
     /** Перед оплатой часть товаров закончилась: их убрали из корзины, клиент подтверждает заново. */
     data class ItemsUnavailable(val products: List<Product>) : OrderResult
@@ -111,8 +114,22 @@ class PlaceOrderUseCase(
 
         val orderId = purchases.nextOrderId()
         val items = lines.mapNotNull { line -> catalog.product(line.productId)?.let { it to line } }
-        val total = CartSummary(items.map { (product, line) -> CartItem(product, line.quantity, line.source) }).total
-        purchases.add(lines.map { Purchase(orderId, it.productId, today, it.quantity, PurchaseStatus.DELIVERED) })
+        val total = CartSummary(items.map { (product, line) ->
+            CartItem(
+                product,
+                line.quantity,
+                line.source
+            )
+        }).total
+        purchases.add(lines.map {
+            Purchase(
+                orderId,
+                it.productId,
+                today,
+                it.quantity,
+                PurchaseStatus.DELIVERED
+            )
+        })
         lines.forEach { stock.set(it.productId, (available[it.productId] ?: 0) - it.quantity) }
         cart.clear()
 

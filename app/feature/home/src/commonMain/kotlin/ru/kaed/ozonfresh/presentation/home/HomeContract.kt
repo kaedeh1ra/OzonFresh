@@ -39,9 +39,15 @@ object HomeContract {
             val productName: String,
             val previousFeedback: ReplenishmentFeedback?,
         ) : Intent
+
         data class Dismiss(val item: ReplenishmentItem) : Intent
         data class TogglePush(val productId: String, val productName: String) : Intent
-        data class SetPush(val productId: String, val productName: String, val subscribed: Boolean) : Intent
+        data class SetPush(
+            val productId: String,
+            val productName: String,
+            val subscribed: Boolean
+        ) : Intent
+
         data class Add(val productId: String) : Intent
         data class ChangeQuantity(val productId: String, val quantity: Int) : Intent
 

@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -27,7 +26,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -103,7 +101,10 @@ class CartViewModel(
     override fun onIntent(intent: CartContract.Intent) {
         when (intent) {
             is CartContract.Intent.Add -> addToCart(intent.productId)
-            is CartContract.Intent.ChangeQuantity -> changeQuantity(intent.productId, intent.quantity)
+            is CartContract.Intent.ChangeQuantity -> changeQuantity(
+                intent.productId,
+                intent.quantity
+            )
         }
     }
 }
@@ -149,8 +150,17 @@ fun CartScreen(
             } else if (twoPane) {
                 item(key = "items") {
                     Row(Modifier.background(FreshColors.Canvas)) {
-                        ShopSection(Modifier.weight(1f), onDark = true) { CartItems(summary, onIntent, onOpenProduct) }
-                        ShopSection(Modifier.width(360.dp).padding(start = SECTION_GAP), onDark = true) {
+                        ShopSection(Modifier.weight(1f), onDark = true) {
+                            CartItems(
+                                summary,
+                                onIntent,
+                                onOpenProduct
+                            )
+                        }
+                        ShopSection(
+                            Modifier.width(360.dp).padding(start = SECTION_GAP),
+                            onDark = true
+                        ) {
                             SummaryCard(summary, Modifier.padding(horizontal = padding))
                         }
                     }
@@ -165,7 +175,10 @@ fun CartScreen(
             }
         }
         if (summary.items.isNotEmpty()) {
-            Box(Modifier.fillMaxWidth().background(FreshColors.Surface), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.fillMaxWidth().background(FreshColors.Surface),
+                contentAlignment = Alignment.Center
+            ) {
                 Button(
                     onClick = onCheckout,
                     shape = RoundedCornerShape(16.dp),
@@ -180,23 +193,39 @@ fun CartScreen(
 }
 
 @Composable
-private fun CartItems(summary: CartSummary, onIntent: (CartContract.Intent) -> Unit, onOpenProduct: (String) -> Unit) {
+private fun CartItems(
+    summary: CartSummary,
+    onIntent: (CartContract.Intent) -> Unit,
+    onOpenProduct: (String) -> Unit
+) {
     SectionTitle("Корзина", Modifier.padding(horizontal = ScreenPadding))
     summary.items.forEachIndexed { index, item ->
-        if (index > 0) HorizontalDivider(Modifier.padding(horizontal = ScreenPadding), color = FreshColors.Line)
+        if (index > 0) HorizontalDivider(
+            Modifier.padding(horizontal = ScreenPadding),
+            color = FreshColors.Line
+        )
         CartRow(item, onIntent, onOpenProduct, Modifier.padding(horizontal = ScreenPadding))
     }
 }
 
 /** Текст основных кнопок: 16 sp, полужирный, как «Начать покупки» в приложении. */
-internal val ButtonTextStyle = TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
+internal val ButtonTextStyle =
+    TextStyle(fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
 
 /** Пустая корзина по скриншоту: картинка ~120 dp, заголовок 25 sp, подпись 16 sp, кнопка 155 × 44 dp. */
 @Composable
 private fun EmptyCart(onShop: () -> Unit) {
     ShopSection(onDark = true, contentPadding = 24.dp, bottomPadding = 14.dp) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.height(122.dp), contentAlignment = Alignment.Center) { Text("🧺", fontSize = 100.sp) }
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(Modifier.height(122.dp), contentAlignment = Alignment.Center) {
+                Text(
+                    "🧺",
+                    fontSize = 100.sp
+                )
+            }
             Text(
                 "Здесь пока пусто",
                 style = MaterialTheme.typography.headlineMedium,
@@ -205,7 +234,10 @@ private fun EmptyCart(onShop: () -> Unit) {
             )
             Text(
                 "Добавьте товары, чтобы оформить заказ",
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, lineHeight = 20.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 16.sp,
+                    lineHeight = 20.sp
+                ),
                 color = FreshColors.Muted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp),
@@ -252,7 +284,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.recommended(
                     quantity = state.summary.quantityOf(product.id),
                     onClick = { onOpenProduct(product.id) },
                     onAdd = { onIntent(CartContract.Intent.Add(product.id)) },
-                    onQuantityChange = { onIntent(CartContract.Intent.ChangeQuantity(product.id, it)) },
+                    onQuantityChange = {
+                        onIntent(
+                            CartContract.Intent.ChangeQuantity(
+                                product.id,
+                                it
+                            )
+                        )
+                    },
                     modifier = Modifier.weight(1f),
                     productId = product.id,
                     oldPrice = product.oldPrice?.rub(),
@@ -274,7 +313,10 @@ private fun CartRow(
     modifier: Modifier,
 ) {
     val product = item.product
-    Row(modifier.fillMaxWidth().padding(vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        modifier.fillMaxWidth().padding(vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         ProductImage(
             product.emoji,
             Modifier.size(76.dp).clickable { onOpenProduct(product.id) },
@@ -285,7 +327,10 @@ private fun CartRow(
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             Text(
                 product.name,
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 18.5.sp),
+                style = MaterialTheme.typography.bodyLarge.copy(
+                    fontSize = 15.sp,
+                    lineHeight = 18.5.sp
+                ),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -295,7 +340,12 @@ private fun CartRow(
                 color = FreshColors.Muted,
             )
             if (item.source == CartSource.REPLENISHMENT) {
-                Pill("Из «Пора пополнить»", FreshColors.TealSoft, FreshColors.TealText, Modifier.padding(top = 4.dp))
+                Pill(
+                    "Из «Пора пополнить»",
+                    FreshColors.TealSoft,
+                    FreshColors.TealText,
+                    Modifier.padding(top = 4.dp)
+                )
             }
         }
         Column(horizontalAlignment = Alignment.End) {
@@ -312,9 +362,15 @@ private fun CartRow(
 
 @Composable
 internal fun SummaryCard(summary: CartSummary, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().widthIn(max = 640.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        modifier.fillMaxWidth().widthIn(max = 640.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         SummaryLine("Товары, ${summary.count} шт.", summary.itemsTotal.rub())
-        SummaryLine("Доставка", if (summary.deliveryFee == 0) "Бесплатно" else summary.deliveryFee.rub())
+        SummaryLine(
+            "Доставка",
+            if (summary.deliveryFee == 0) "Бесплатно" else summary.deliveryFee.rub()
+        )
         if (summary.deliveryFee > 0) {
             Text(
                 "Бесплатная доставка от ${FREE_DELIVERY_FROM.rub()}",
@@ -322,7 +378,10 @@ internal fun SummaryCard(summary: CartSummary, modifier: Modifier = Modifier) {
                 color = FreshColors.TealText,
             )
         }
-        Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(
+            Modifier.fillMaxWidth().padding(top = 4.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Text("Итого", style = MaterialTheme.typography.titleLarge)
             Text(summary.total.rub(), style = MaterialTheme.typography.titleLarge)
         }

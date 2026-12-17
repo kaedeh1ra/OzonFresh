@@ -184,7 +184,10 @@ private fun PushDemoCard(
         Button(
             onClick = onSendTestPush,
             shape = CircleShape,
-            colors = ButtonDefaults.buttonColors(containerColor = FreshColors.Pink, contentColor = FreshColors.White),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = FreshColors.Pink,
+                contentColor = FreshColors.White
+            ),
             modifier = Modifier.fillMaxWidth().height(44.dp),
         ) {
             Row(
@@ -192,7 +195,10 @@ private fun PushDemoCard(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 NavIconView(NavIcon.BellFilled, FreshColors.White, size = 18.dp)
-                Text("Показать тестовый push", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp))
+                Text(
+                    "Показать тестовый push",
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)
+                )
             }
         }
     }
@@ -213,7 +219,10 @@ private fun InterviewSetupCard(
             shape = CircleShape,
             modifier = Modifier.fillMaxWidth().height(44.dp),
         ) {
-            Text("+ Добавить товар", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp))
+            Text(
+                "+ Добавить товар",
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp)
+            )
         }
         OutlinedButton(
             onClick = onResetForParticipant,
@@ -253,10 +262,10 @@ private fun AddCustomProductDialog(
     var inStock by remember { mutableStateOf(true) }
 
     val canSubmit = name.isNotBlank() &&
-        (priceText.toIntOrNull() ?: 0) > 0 &&
-        (intervalText.toIntOrNull() ?: 0) > 0 &&
-        (quantityText.toIntOrNull() ?: 0) > 0 &&
-        (showInFeedToday || (daysAgoText.toIntOrNull() ?: -1) >= 0)
+            (priceText.toIntOrNull() ?: 0) > 0 &&
+            (intervalText.toIntOrNull() ?: 0) > 0 &&
+            (quantityText.toIntOrNull() ?: 0) > 0 &&
+            (showInFeedToday || (daysAgoText.toIntOrNull() ?: -1) >= 0)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -316,7 +325,11 @@ private fun AddCustomProductDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                        Text("Сразу в ленте сегодня", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            "Сразу в ленте сегодня",
+                            style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
                         Text(
                             "Срок попадёт на сегодня",
                             style = MaterialTheme.typography.bodySmall,
@@ -344,7 +357,11 @@ private fun AddCustomProductDialog(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text("Есть в наличии", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Есть в наличии",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
                     Switch(
                         checked = inStock,
                         onCheckedChange = { inStock = it },
@@ -383,15 +400,24 @@ private fun AddCustomProductDialog(
 }
 
 @Composable
-private fun DemoCard(title: String, subtitle: String? = null, content: @Composable ColumnScope.() -> Unit) {
+private fun DemoCard(
+    title: String,
+    subtitle: String? = null,
+    content: @Composable ColumnScope.() -> Unit
+) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         if (subtitle != null) {
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         content()
     }
@@ -403,7 +429,7 @@ private fun DateCard(state: State, onIntent: (Intent) -> Unit) {
     DemoCard(
         "«Сегодня» в прототипе",
         "Стартует с системной даты устройства. Листайте дни и смотрите, как меняется лента " +
-            "(окно показа: от −${ReplenishmentRules.DAYS_BEFORE_DUE} до +${ReplenishmentRules.DAYS_AFTER_DUE} дн.).",
+                "(окно показа: от −${ReplenishmentRules.DAYS_BEFORE_DUE} до +${ReplenishmentRules.DAYS_AFTER_DUE} дн.).",
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             RoundButton("‹", "Предыдущий день") { onIntent(Intent.ShiftDay(-1)) }
@@ -421,7 +447,8 @@ private fun DateCard(state: State, onIntent: (Intent) -> Unit) {
                     label,
                     color = FreshColors.TealText,
                     style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.clip(CircleShape).clickable { onIntent(Intent.ShiftDay(days)) }
+                    modifier = Modifier.clip(CircleShape)
+                        .clickable { onIntent(Intent.ShiftDay(days)) }
                         .padding(horizontal = 14.dp, vertical = 8.dp),
                 )
             }
@@ -445,7 +472,7 @@ private fun GroupCard(group: ExperimentGroup, onIntent: (Intent) -> Unit) {
     DemoCard(
         "Группа A/B-теста",
         "Пилот: 15% клиентов в «Тест», 15% в «Контроль», остальные вне пилота. " +
-            "«Контроль» ленту не видит, но эпизоды для него тоже считаются — так группы можно сравнить.",
+                "«Контроль» ленту не видит, но эпизоды для него тоже считаются — так группы можно сравнить.",
     ) {
         Row(
             Modifier.fillMaxWidth().clip(CircleShape).background(FreshColors.Surface).padding(4.dp),
@@ -474,7 +501,7 @@ private fun CandidatesCard(state: State, onIntent: (Intent) -> Unit) {
     DemoCard(
         "Кандидаты на ${today.formatLong()}",
         "Товары, доставленные от ${ReplenishmentRules.MIN_DELIVERED_PURCHASES} раз. " +
-            "Переключатель — наличие на складе адреса.",
+                "Переключатель — наличие на складе адреса.",
     ) {
         if (diagnostics.candidates.isEmpty()) {
             Text(
@@ -495,7 +522,7 @@ private fun CandidatesCard(state: State, onIntent: (Intent) -> Unit) {
         if (diagnostics.shortHistory.isNotEmpty()) {
             Text(
                 "Мало покупок, в ленту не попадут: " +
-                    diagnostics.shortHistory.joinToString { "${it.product.name} (${it.deliveredPurchases})" },
+                        diagnostics.shortHistory.joinToString { "${it.product.name} (${it.deliveredPurchases})" },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 4.dp),
@@ -505,12 +532,24 @@ private fun CandidatesCard(state: State, onIntent: (Intent) -> Unit) {
 }
 
 @Composable
-private fun CandidateRow(item: ReplenishmentItem, group: ExperimentGroup, inStock: Boolean, onStockChange: (Boolean) -> Unit) {
+private fun CandidateRow(
+    item: ReplenishmentItem,
+    group: ExperimentGroup,
+    inStock: Boolean,
+    onStockChange: (Boolean) -> Unit
+) {
     val forecast = item.forecast
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Text(item.product.emoji, fontSize = 22.sp, modifier = Modifier.padding(end = 10.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(item.product.name, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                item.product.name,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             Text(
                 "${formatDays(forecast.daysPerUnit)} дн./шт. · последняя ${forecast.lastPurchase.formatShort()} × ${forecast.lastQuantity}",
                 style = MaterialTheme.typography.bodySmall,
@@ -548,7 +587,10 @@ private fun StatusPill(status: ReplenishmentStatus, group: ExperimentGroup) {
 
 @Composable
 private fun MetricsCard(metrics: DemoContract.Metrics) {
-    DemoCard("Метрики пилота", "Считаются по логу ниже. Эпизод — одно показанное предложение набора товаров.") {
+    DemoCard(
+        "Метрики пилота",
+        "Считаются по логу ниже. Эпизод — одно показанное предложение набора товаров."
+    ) {
         val rows = listOf(
             "Эпизоды с показом (тест)" to metrics.shownEpisodes,
             "Эпизоды без показа (контроль)" to metrics.controlEpisodes,
@@ -564,8 +606,16 @@ private fun MetricsCard(metrics: DemoContract.Metrics) {
         )
         rows.forEach { (title, value) ->
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text(title, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                Text("$value", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+                Text(
+                    title,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    "$value",
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
@@ -578,13 +628,17 @@ private fun EventRow(event: PilotEvent) {
         PilotEventType.ORDER_WITH_FEED,
         PilotEventType.UNDO_STILL_HAVE,
         PilotEventType.PUSH_SUBSCRIBED,
-        -> FreshColors.Teal
+            -> FreshColors.Teal
+
         PilotEventType.ADD, PilotEventType.PUSH_SENT -> FreshColors.Pink
         PilotEventType.OUT_OF_STOCK_AT_CHECKOUT, PilotEventType.DISMISS -> FreshColors.PinkDark
         else -> FreshColors.Muted
     }
     Row(Modifier.fillMaxWidth()) {
-        Box(Modifier.padding(top = 6.dp, end = 10.dp).size(8.dp).clip(CircleShape).background(accent))
+        Box(
+            Modifier.padding(top = 6.dp, end = 10.dp).size(8.dp).clip(CircleShape)
+                .background(accent)
+        )
         Column(Modifier.weight(1f)) {
             val episode = event.episode?.let { " · эпизод $it" }.orEmpty()
             Text(
@@ -592,7 +646,11 @@ private fun EventRow(event: PilotEvent) {
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text(event.type.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+            Text(
+                event.type.title,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
             Text(event.details, style = MaterialTheme.typography.bodySmall)
         }
     }

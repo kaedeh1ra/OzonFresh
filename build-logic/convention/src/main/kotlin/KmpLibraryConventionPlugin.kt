@@ -1,8 +1,4 @@
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
-import ru.kaed.ozonfresh.buildlogic.Constants
-import ru.kaed.ozonfresh.buildlogic.androidNamespace
-import ru.kaed.ozonfresh.buildlogic.library
-import ru.kaed.ozonfresh.buildlogic.libs
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.ExtensionAware
@@ -10,6 +6,10 @@ import org.gradle.kotlin.dsl.configure
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import ru.kaed.ozonfresh.buildlogic.Constants
+import ru.kaed.ozonfresh.buildlogic.androidNamespace
+import ru.kaed.ozonfresh.buildlogic.library
+import ru.kaed.ozonfresh.buildlogic.libs
 
 /**
  * Любой модуль приложения: Kotlin Multiplatform под Android, iOS, desktop (JVM) и браузер (Wasm).

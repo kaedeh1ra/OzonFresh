@@ -105,7 +105,10 @@ class ReadyViewModel(
     override fun onIntent(intent: ReadyContract.Intent) {
         when (intent) {
             is ReadyContract.Intent.Add -> addToCart(intent.productId)
-            is ReadyContract.Intent.ChangeQuantity -> changeQuantity(intent.productId, intent.quantity)
+            is ReadyContract.Intent.ChangeQuantity -> changeQuantity(
+                intent.productId,
+                intent.quantity
+            )
         }
     }
 }
@@ -141,9 +144,18 @@ private class ShowcaseSection(val title: String?, val tiles: List<Showcase>)
 
 /** Секции по скриншоту приложения: без заголовка сверху, «Горячее от Hot&fresh», «Вся готовая еда», «Основное меню». */
 private val SHOWCASE = listOf(
-    ShowcaseSection(null, listOf(Showcase("Новинки", "✨"), Showcase("Скидки", "🏷️"), Showcase("Съешьте скорее", "⏰"))),
-    ShowcaseSection("Горячее от Hot&fresh", listOf(Showcase("Блюда", "🌭", cols = 2), Showcase("Напитки", "🥤"))),
-    ShowcaseSection("Вся готовая еда", listOf(Showcase("Найдите свой вкус", "🍜", cols = 2), Showcase("Комбо", "🍱"))),
+    ShowcaseSection(
+        null,
+        listOf(Showcase("Новинки", "✨"), Showcase("Скидки", "🏷️"), Showcase("Съешьте скорее", "⏰"))
+    ),
+    ShowcaseSection(
+        "Горячее от Hot&fresh",
+        listOf(Showcase("Блюда", "🌭", cols = 2), Showcase("Напитки", "🥤"))
+    ),
+    ShowcaseSection(
+        "Вся готовая еда",
+        listOf(Showcase("Найдите свой вкус", "🍜", cols = 2), Showcase("Комбо", "🍱"))
+    ),
     ShowcaseSection(
         "Основное меню",
         listOf(
@@ -189,8 +201,15 @@ fun ReadyScreen(
     LazyColumn(Modifier.fillMaxSize().background(FreshColors.Canvas)) {
         item(key = "header") { ShopHeader(state.address, onOpenDemo = onOpenDemo) }
         item(key = "search") {
-            Column(Modifier.sectionPart(top = true, bottom = false, onDark = true).padding(top = 10.dp, bottom = 13.dp)) {
-                SearchBar(Modifier.padding(horizontal = ScreenPadding), onClick = onOpenSearch, leftAligned = true)
+            Column(
+                Modifier.sectionPart(top = true, bottom = false, onDark = true)
+                    .padding(top = 10.dp, bottom = 13.dp)
+            ) {
+                SearchBar(
+                    Modifier.padding(horizontal = ScreenPadding),
+                    onClick = onOpenSearch,
+                    leftAligned = true
+                )
             }
         }
         // На широком экране секции по три клетки встают парами, чтобы не оставлять пустую половину строки.
@@ -203,11 +222,23 @@ fun ReadyScreen(
                             if (pair.any { it.title != null }) {
                                 SectionTitle(
                                     section.title.orEmpty(),
-                                    Modifier.padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = 14.dp),
+                                    Modifier.padding(
+                                        start = ScreenPadding,
+                                        end = ScreenPadding,
+                                        top = 16.dp,
+                                        bottom = 14.dp
+                                    ),
                                 )
                             }
                             TileGrid(
-                                section.tiles.map { TileCell(it.title, it.emoji, it.cols, 1) { onShowcase(it.title) } },
+                                section.tiles.map {
+                                    TileCell(
+                                        it.title,
+                                        it.emoji,
+                                        it.cols,
+                                        1
+                                    ) { onShowcase(it.title) }
+                                },
                                 columns = if (pair.size > 1) 3 else null,
                             )
                         }
@@ -218,7 +249,12 @@ fun ReadyScreen(
         item(key = "picks-title") {
             SectionTitle(
                 "Подобрали для вас",
-                Modifier.sectionPart(top = false, bottom = false).padding(start = ScreenPadding, end = ScreenPadding, top = 16.dp, bottom = 12.dp),
+                Modifier.sectionPart(top = false, bottom = false).padding(
+                    start = ScreenPadding,
+                    end = ScreenPadding,
+                    top = 16.dp,
+                    bottom = 12.dp
+                ),
             )
         }
         val rows = state.picks.chunked(columns)
@@ -226,7 +262,11 @@ fun ReadyScreen(
             val last = index == rows.lastIndex
             Row(
                 Modifier.sectionPart(top = false, bottom = last)
-                    .padding(start = GRID_EDGE, end = GRID_EDGE, bottom = if (last) 12.dp else 16.dp),
+                    .padding(
+                        start = GRID_EDGE,
+                        end = GRID_EDGE,
+                        bottom = if (last) 12.dp else 16.dp
+                    ),
                 horizontalArrangement = Arrangement.spacedBy(GRID_GAP),
             ) {
                 row.forEach { product ->
@@ -238,7 +278,14 @@ fun ReadyScreen(
                         quantity = state.inCart[product.id] ?: 0,
                         onClick = { onOpenProduct(product.id) },
                         onAdd = { onIntent(ReadyContract.Intent.Add(product.id)) },
-                        onQuantityChange = { onIntent(ReadyContract.Intent.ChangeQuantity(product.id, it)) },
+                        onQuantityChange = {
+                            onIntent(
+                                ReadyContract.Intent.ChangeQuantity(
+                                    product.id,
+                                    it
+                                )
+                            )
+                        },
                         modifier = Modifier.weight(1f),
                         productId = product.id,
                         oldPrice = product.oldPrice?.rub(),
